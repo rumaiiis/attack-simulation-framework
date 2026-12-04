@@ -14,9 +14,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from attack_sim.common.attack_mapping import TACTICS, TACTIC_ORDER, tactic_name
-
-
 # ---------------------------------------------------------------------------
 # Data models for exercise results
 # ---------------------------------------------------------------------------
@@ -670,7 +667,7 @@ command and control setup - lower inherent impact</td></tr>
             (not_detected / total, _NONE_COLOR, f"None: {not_detected}"),
         ]
 
-        svg = f'<svg width="360" height="420" xmlns="http://www.w3.org/2000/svg">'
+        svg = '<svg width="360" height="420" xmlns="http://www.w3.org/2000/svg">'
         offset = -0.25  # start at top
 
         for pct, color, _label in segments:
