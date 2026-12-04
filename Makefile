@@ -34,3 +34,6 @@ demo-agent:
 
 report:
 	python -m attack_sim.server.reporter
+
+docker:
+	docker build -t rumaiiis/attack-simulation-framework .
