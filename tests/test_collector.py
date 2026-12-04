@@ -1,30 +1,27 @@
 """Tests for attack_sim.agent.collector."""
 
-import pytest
-
-from attack_sim.agent.collector import Collector
-
-
-@pytest.fixture()
-def collector():
-    return Collector(demo_mode=True)
+from attack_sim.agent.collector import SystemCollector
+from attack_sim.common.models import AgentInfo
 
 
-class TestCollector:
-    def test_demo_mode_returns_hostname(self, collector):
-        info = collector.gather()
+class TestSystemCollector:
+    def test_demo_hostname(self):
+        c = SystemCollector(demo=True)
+        info = c.collect()
         assert info.hostname != ""
 
-    def test_demo_mode_returns_ip(self, collector):
-        info = collector.gather()
+    def test_demo_ip(self):
+        c = SystemCollector(demo=True)
+        info = c.collect()
         assert info.ip_address != ""
 
-    def test_fields_populated(self, collector):
-        info = collector.gather()
+    def test_fields_populated(self):
+        c = SystemCollector(demo=True)
+        info = c.collect()
         assert info.os_type != ""
         assert info.username != ""
 
-    def test_gather_returns_agent_info(self, collector):
-        from attack_sim.common.models import AgentInfo
-        info = collector.gather()
+    def test_returns_agent_info(self):
+        c = SystemCollector(demo=True)
+        info = c.collect()
         assert isinstance(info, AgentInfo)

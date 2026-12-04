@@ -2,15 +2,12 @@
 
 from datetime import datetime, timedelta, timezone
 
-import pytest
-
-from attack_sim.common.models import ExecutionResult, TechniqueResult
-from attack_sim.server.results import ResultStore
+from attack_sim.common.models import Campaign, CampaignStatus, ExecutionResult, TechniqueResult
+from attack_sim.server.results import ResultsAnalyzer
 
 
 def _make_result(
     tid: str = "T1087.001",
-    tactic: str = "discovery",
     result: TechniqueResult = TechniqueResult.SUCCESS,
     detected: bool = False,
     offset_seconds: int = 0,
@@ -26,53 +23,82 @@ def _make_result(
     )
 
 
-@pytest.fixture()
-def store():
-    s = ResultStore()
-    s.add(_make_result("T1087.001", "discovery", TechniqueResult.SUCCESS, True, 0))
-    s.add(_make_result("T1082", "discovery", TechniqueResult.SUCCESS, False, 10))
-    s.add(_make_result("T1003.001", "credential_access", TechniqueResult.BLOCKED, True, 20))
-    s.add(_make_result("T1059.001", "execution", TechniqueResult.ERROR, False, 30))
-    return s
+def _make_campaign(results: list[ExecutionResult]) -> Campaign:
+    c = Campaign(
+        campaign_id="test-01",
+        playbook_name="test_playbook",
+        status=CampaignStatus.COMPLETED,
+    )
+    c.results = results
+    return c
 
 
-class TestResultStore:
-    def test_summary_counts(self, store):
-        summary = store.summary()
-        assert summary["total"] == 4
+class TestResultsAnalyzer:
+    def test_summary_counts(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([
+            _make_result("T1087.001", TechniqueResult.SUCCESS, True, 0),
+            _make_result("T1082", TechniqueResult.SUCCESS, False, 10),
+            _make_result("T1003.001", TechniqueResult.BLOCKED, True, 20),
+            _make_result("T1059.001", TechniqueResult.ERROR, False, 30),
+        ])
+        summary = analyzer.summary(campaign)
+        assert summary["total_results"] == 4
         assert summary["success"] == 2
         assert summary["blocked"] == 1
         assert summary["error"] == 1
 
-    def test_by_tactic_grouping(self, store):
-        by_tactic = store.by_tactic()
-        assert "discovery" in by_tactic
-        assert len(by_tactic["discovery"]) == 2
-        assert "credential_access" in by_tactic
-        assert len(by_tactic["credential_access"]) == 1
+    def test_by_tactic_grouping(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([
+            _make_result("T1087.001", TechniqueResult.SUCCESS, True, 0),
+            _make_result("T1082", TechniqueResult.SUCCESS, False, 10),
+            _make_result("T1003.001", TechniqueResult.BLOCKED, True, 20),
+        ])
+        by_tactic = analyzer.by_tactic(campaign)
+        assert "TA0007" in by_tactic
+        assert by_tactic["TA0007"]["total"] == 2
+        assert "TA0006" in by_tactic
 
-    def test_detection_gaps(self, store):
-        gaps = store.detection_gaps()
-        gap_ids = [r.technique_id for r in gaps]
+    def test_detection_gaps(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([
+            _make_result("T1087.001", TechniqueResult.SUCCESS, True, 0),
+            _make_result("T1082", TechniqueResult.SUCCESS, False, 10),
+            _make_result("T1059.001", TechniqueResult.ERROR, False, 30),
+        ])
+        gaps = analyzer.detection_gaps(campaign)
+        gap_ids = [g["technique_id"] for g in gaps]
         assert "T1082" in gap_ids
         assert "T1059.001" in gap_ids
         assert "T1087.001" not in gap_ids
 
-    def test_timeline_ordering(self, store):
-        timeline = store.timeline()
-        timestamps = [r.timestamp for r in timeline]
+    def test_timeline_ordering(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([
+            _make_result("T1082", offset_seconds=20),
+            _make_result("T1087.001", offset_seconds=0),
+            _make_result("T1003.001", offset_seconds=10),
+        ])
+        timeline = analyzer.timeline(campaign)
+        timestamps = [e["timestamp"] for e in timeline]
         assert timestamps == sorted(timestamps)
 
-    def test_empty_store(self):
-        s = ResultStore()
-        assert s.summary()["total"] == 0
-        assert s.by_tactic() == {}
-        assert s.detection_gaps() == []
-        assert s.timeline() == []
+    def test_empty_campaign(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([])
+        assert analyzer.summary(campaign)["total_results"] == 0
+        assert analyzer.by_tactic(campaign) == {}
+        assert analyzer.detection_gaps(campaign) == []
+        assert analyzer.timeline(campaign) == []
 
-    def test_add_increments_count(self):
-        s = ResultStore()
-        s.add(_make_result())
-        assert s.summary()["total"] == 1
-        s.add(_make_result("T1082"))
-        assert s.summary()["total"] == 2
+    def test_generate_report_data(self):
+        analyzer = ResultsAnalyzer()
+        campaign = _make_campaign([
+            _make_result("T1087.001", TechniqueResult.SUCCESS, True),
+        ])
+        data = analyzer.generate_report_data(campaign)
+        assert "summary" in data
+        assert "by_tactic" in data
+        assert "timeline" in data
+        assert "detection_gaps" in data

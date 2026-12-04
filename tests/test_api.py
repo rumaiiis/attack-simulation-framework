@@ -1,7 +1,5 @@
 """Tests for attack_sim.server.api (Flask routes)."""
 
-import json
-
 import pytest
 
 from attack_sim.server.app import create_app
@@ -9,11 +7,11 @@ from attack_sim.server.app import create_app
 
 @pytest.fixture()
 def client(tmp_path):
-    app = create_app(
-        db_path=str(tmp_path / "test.db"),
-        techniques_dir=str(tmp_path / "techniques"),
-    )
-    app.config["TESTING"] = True
+    config = {
+        "DB_PATH": str(tmp_path / "test.db"),
+        "TESTING": True,
+    }
+    app = create_app(config)
     with app.test_client() as c:
         yield c
 
@@ -34,7 +32,7 @@ def _register_agent(client, hostname="YOURHOST-WS01", ip="198.51.100.10"):
 class TestAgentRoutes:
     def test_register_agent(self, client):
         resp = _register_agent(client)
-        assert resp.status_code == 200
+        assert resp.status_code == 201
         data = resp.get_json()
         assert "agent_id" in data
 
@@ -64,18 +62,26 @@ class TestCampaignRoutes:
         resp = client.post(
             "/api/campaigns",
             json={
-                "playbook_name": "lateral_movement_playbook",
+                "playbook": {
+                    "name": "test_playbook",
+                    "phases": [
+                        {"name": "recon", "techniques": ["T1087.001"]},
+                    ],
+                },
                 "target_agents": ["agt-01"],
             },
         )
-        assert resp.status_code in (200, 201)
+        assert resp.status_code == 201
         data = resp.get_json()
         assert "campaign_id" in data
 
     def test_list_campaigns(self, client):
         client.post(
             "/api/campaigns",
-            json={"playbook_name": "recon_playbook", "target_agents": ["agt-01"]},
+            json={
+                "playbook": {"name": "recon_playbook", "phases": []},
+                "target_agents": ["agt-01"],
+            },
         )
         resp = client.get("/api/campaigns")
         assert resp.status_code == 200
@@ -87,9 +93,13 @@ class TestResultRoutes:
     def test_submit_result(self, client):
         campaign = client.post(
             "/api/campaigns",
-            json={"playbook_name": "test_pb", "target_agents": ["agt-01"]},
+            json={
+                "playbook": {"name": "test_pb", "phases": []},
+                "target_agents": ["agt-01"],
+            },
         )
         cid = campaign.get_json()["campaign_id"]
+        client.post(f"/api/campaigns/{cid}/start")
         resp = client.post(
             f"/api/campaigns/{cid}/results",
             json={
@@ -101,7 +111,7 @@ class TestResultRoutes:
                 "detected": True,
             },
         )
-        assert resp.status_code == 200
+        assert resp.status_code == 201
 
 
 class TestTechniqueRoutes:

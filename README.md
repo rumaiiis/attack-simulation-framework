@@ -38,41 +38,76 @@ Built for purple team exercises where you need a repeatable way to validate that
 ## Project structure
 
 ```
-techniques/           YAML technique definitions by tactic
-playbooks/            Attack chain playbook definitions
+techniques/              YAML technique definitions by tactic
+  discovery/             T1087.001, T1082, T1018
+  credential_access/     T1003.001, T1558.003
+  execution/             T1059.001, T1059.003
+  lateral_movement/      T1021.002
+  persistence/           T1547.001, T1053.005
+  defense_evasion/       T1070.004, T1562.001
+playbooks/               Attack chain playbook definitions
 src/attack_sim/
   common/
-    models.py         Data models (Agent, Campaign, Technique, ExecutionResult)
-    attack_mapping.py MITRE ATT&CK tactic/technique mappings
+    models.py            Data models (Agent, Campaign, Technique, ExecutionResult)
+    attack_mapping.py    MITRE ATT&CK tactic/technique mappings
+  server/
+    app.py               Flask app factory + CLI entry point
+    api.py               REST API endpoints (Flask blueprint)
+    agent_manager.py     Agent registration and heartbeat tracking
+    campaign.py          Campaign orchestration engine
+    technique_library.py YAML technique loader and filter
+    results.py           Detection gap analysis and scoring
+    reporter.py          HTML report generator with inline SVG charts
+    models.py            SQLite persistence layer
   agent/
-    executor.py       Runs atomic tests (real or demo mode)
-    collector.py      Gathers execution telemetry
-    cleanup.py        Reverses technique side effects
-    transport.py      Agent-server communication
-  server/             Campaign orchestration server
-tests/                pytest test suite
+    agent.py             Main agent loop + CLI entry point
+    executor.py          Runs atomic tests (real or demo mode)
+    collector.py         Gathers host info for registration
+    cleanup.py           Reverses technique side effects (LIFO)
+    transport.py         HTTP client for server communication
+tests/                   85 pytest tests across 10 files
 ```
 
 ## Setup
 
 ```bash
 pip install -r requirements.txt
+
+# or install as editable package
+pip install -e .
 ```
 
 ## Usage
 
+The framework runs as two components: a C2 server that orchestrates campaigns, and agents deployed to target hosts.
+
 ```bash
-# Run a playbook in demo mode (no real execution)
-python -m attack_sim --playbook playbooks/initial_foothold.yml --demo
+# Start the server in demo mode (synthetic agents + completed campaign)
+attack-sim-server --demo --port 8443
 
-# Run against a lab target
-python -m attack_sim --playbook playbooks/initial_foothold.yml --target 198.51.100.10
+# Start an agent in demo mode (synthetic execution, no real commands)
+attack-sim-agent --server https://192.0.2.10:8443 --demo --tags web,dmz
 
-# List available techniques
-python -m attack_sim --list-techniques
+# Start the server with a custom techniques directory
+attack-sim-server --techniques-dir ./techniques --db-path ./data/server.db
 
-# Run a single technique
-python -m attack_sim --technique T1087.001 --demo
+# Run an agent in live mode against a lab target (real command execution)
+attack-sim-agent --server https://198.51.100.10:8443 --live --interval 15
+```
+
+The REST API exposes campaign management at `http://<host>:8443/api/`:
+
+```bash
+# List registered agents
+curl http://192.0.2.10:8443/api/agents
+
+# Create and start a campaign
+curl -X POST http://192.0.2.10:8443/api/campaigns \
+  -H 'Content-Type: application/json' \
+  -d '{"playbook": "initial_foothold", "agents": ["agent-01"]}'
+
+# Get HTML report with SVG charts
+curl http://192.0.2.10:8443/api/campaigns/<id>/report?format=html -o report.html
 ```
 
 ## Safety

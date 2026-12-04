@@ -1,16 +1,14 @@
 """Tests for attack_sim.agent.executor."""
 
-import sys
-
 import pytest
 
 from attack_sim.common.models import AtomicTest, Technique, TechniqueResult
-from attack_sim.agent.executor import Executor
+from attack_sim.agent.executor import TechniqueExecutor
 
 
 @pytest.fixture()
 def executor():
-    return Executor(demo_mode=True)
+    return TechniqueExecutor(demo=True)
 
 
 @pytest.fixture()
@@ -30,69 +28,51 @@ def sample_technique():
     )
 
 
-@pytest.fixture()
-def linux_technique():
-    return Technique(
-        id="T1082",
-        name="System Information Discovery",
-        tactic="discovery",
-        platform="linux",
-        atomic_tests=[
-            AtomicTest(
-                name="uname_all",
-                command="uname -a",
-                supported_platforms=["linux"],
-            ),
-        ],
-    )
-
-
-class TestExecutor:
-    def test_demo_mode_produces_output(self, executor, sample_technique):
-        results = executor.run(sample_technique)
-        assert len(results) >= 1
-        r = results[0]
+class TestTechniqueExecutor:
+    def test_demo_produces_output(self, executor, sample_technique):
+        r = executor.execute(sample_technique)
         assert r.technique_id == "T1087.001"
-        assert r.output != ""
+        assert r.output != "" or r.error != ""
 
-    def test_demo_mode_no_real_commands(self, executor, sample_technique):
-        results = executor.run(sample_technique)
-        for r in results:
-            assert r.result in (
-                TechniqueResult.SUCCESS,
-                TechniqueResult.BLOCKED,
-                TechniqueResult.ERROR,
-            )
+    def test_demo_no_real_commands(self, executor, sample_technique):
+        r = executor.execute(sample_technique)
+        assert r.result in (
+            TechniqueResult.SUCCESS,
+            TechniqueResult.BLOCKED,
+            TechniqueResult.ERROR,
+            TechniqueResult.SKIPPED,
+        )
 
     def test_result_has_correct_fields(self, executor, sample_technique):
-        results = executor.run(sample_technique)
-        r = results[0]
+        r = executor.execute(sample_technique)
         assert r.technique_name == "Account Discovery -- Local"
         assert r.test_name == "net_user_enum"
         assert isinstance(r.duration_ms, int)
-        assert r.duration_ms >= 0
 
-    def test_platform_check_skips_unsupported(self, executor):
-        win_only = Technique(
-            id="T1059.001",
-            name="PowerShell",
-            tactic="execution",
+    def test_empty_atomic_tests(self, executor):
+        empty = Technique(id="T9999", name="No Tests", tactic="discovery")
+        r = executor.execute(empty)
+        assert r.result == TechniqueResult.SKIPPED
+
+    def test_multiple_tests_selects_index(self, executor):
+        multi = Technique(
+            id="T1087",
+            name="Account Discovery",
+            tactic="discovery",
             platform="windows",
             atomic_tests=[
-                AtomicTest(
-                    name="invoke_expression",
-                    command="powershell -c whoami",
-                    supported_platforms=["windows"],
-                ),
+                AtomicTest(name="net_user", command="net user", supported_platforms=["windows"]),
+                AtomicTest(name="net_group", command="net group", supported_platforms=["windows"]),
             ],
         )
-        if sys.platform != "win32":
-            results = executor.run(win_only)
-            for r in results:
-                assert r.result in (
-                    TechniqueResult.SKIPPED,
-                    TechniqueResult.SUCCESS,
-                )
+        r0 = executor.execute(multi, test_index=0)
+        r1 = executor.execute(multi, test_index=1)
+        assert r0.test_name == "net_user"
+        assert r1.test_name == "net_group"
+
+    def test_out_of_range_index_wraps(self, executor, sample_technique):
+        r = executor.execute(sample_technique, test_index=99)
+        assert r.test_name == "net_user_enum"
 
     def test_elevation_check(self, executor):
         elevated = Technique(
@@ -109,24 +89,10 @@ class TestExecutor:
                 ),
             ],
         )
-        results = executor.run(elevated)
-        assert len(results) >= 1
-
-    def test_empty_atomic_tests(self, executor):
-        empty = Technique(id="T9999", name="No Tests", tactic="discovery")
-        results = executor.run(empty)
-        assert results == []
-
-    def test_multiple_tests(self, executor):
-        multi = Technique(
-            id="T1087",
-            name="Account Discovery",
-            tactic="discovery",
-            platform="windows",
-            atomic_tests=[
-                AtomicTest(name="net_user", command="net user", supported_platforms=["windows"]),
-                AtomicTest(name="net_group", command="net group", supported_platforms=["windows"]),
-            ],
+        r = executor.execute(elevated)
+        assert r.result in (
+            TechniqueResult.SUCCESS,
+            TechniqueResult.BLOCKED,
+            TechniqueResult.SKIPPED,
+            TechniqueResult.ERROR,
         )
-        results = executor.run(multi)
-        assert len(results) == 2

@@ -61,25 +61,25 @@ def lib_dir(tmp_path):
 
 class TestTechniqueLibrary:
     def test_load_techniques(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
-        assert len(lib.techniques) >= 3
+        lib = TechniqueLibrary()
+        count = lib.load_techniques(str(lib_dir))
+        assert count >= 3
 
     def test_get_by_id(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
-        t = lib.get("T1087.001")
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(lib_dir))
+        t = lib.get_technique("T1087.001")
         assert t is not None
         assert t.name == "Account Discovery -- Local"
 
     def test_get_missing_returns_none(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
-        assert lib.get("T9999") is None
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(lib_dir))
+        assert lib.get_technique("T9999") is None
 
     def test_filter_by_tactic(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(lib_dir))
         disc = lib.filter_by_tactic("discovery")
         ids = [t.id for t in disc]
         assert "T1087.001" in ids
@@ -87,27 +87,28 @@ class TestTechniqueLibrary:
         assert "T1003.001" not in ids
 
     def test_filter_by_platform(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(lib_dir))
         linux_techs = lib.filter_by_platform("linux")
         ids = [t.id for t in linux_techs]
         assert "T1082" in ids
         assert "T1087.001" not in ids
 
     def test_missing_directory(self, tmp_path):
-        lib = TechniqueLibrary(str(tmp_path / "nonexistent"))
-        lib.load()
-        assert lib.techniques == []
+        lib = TechniqueLibrary()
+        count = lib.load_techniques(str(tmp_path / "nonexistent"))
+        assert count == 0
+        assert lib.list_techniques() == []
 
     def test_malformed_yaml(self, tmp_path):
         bad_file = tmp_path / "bad" / "broken.yml"
         _write_technique_yaml(str(bad_file), "{{{{not valid yaml")
-        lib = TechniqueLibrary(str(tmp_path))
-        lib.load()
-        assert isinstance(lib.techniques, list)
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(tmp_path))
+        assert isinstance(lib.list_techniques(), list)
 
     def test_all_ids_unique(self, lib_dir):
-        lib = TechniqueLibrary(str(lib_dir))
-        lib.load()
-        ids = [t.id for t in lib.techniques]
+        lib = TechniqueLibrary()
+        lib.load_techniques(str(lib_dir))
+        ids = [t.id for t in lib.list_techniques()]
         assert len(ids) == len(set(ids))
