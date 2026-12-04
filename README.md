@@ -110,6 +110,41 @@ curl -X POST http://192.0.2.10:8443/api/campaigns \
 curl http://192.0.2.10:8443/api/campaigns/<id>/report?format=html -o report.html
 ```
 
+## Sample output
+
+```text
+$ attack-sim-server --demo --port 8443
+
+[*] Attack Simulation Framework v1.0
+[*] Loaded 12 techniques across 6 tactics
+[*] Loaded 3 playbooks
+[*] Demo mode: synthetic agents and execution
+[*] Server listening on https://192.0.2.10:8443
+
+[+] Agent registered: agent-ws01 (10.0.1.15, tags: workstation,dmz)
+[+] Agent registered: agent-srv02 (10.0.1.20, tags: server,internal)
+
+[*] Campaign started: initial_foothold (2 agents, 3 phases)
+
+Phase 1: Reconnaissance
+  T1087.001 Local Account Discovery    agent-ws01   [SUCCESS]  detected
+  T1082    System Info Discovery        agent-ws01   [SUCCESS]  detected
+  T1018    Remote System Discovery      agent-ws01   [SUCCESS]  missed
+
+Phase 2: Credential Access
+  T1003.001 LSASS Memory Dump          agent-ws01   [BLOCKED]  detected
+  T1558.003 Kerberoasting              agent-srv02  [SUCCESS]  missed
+
+Phase 3: Persistence
+  T1547.001 Registry Run Keys          agent-ws01   [SUCCESS]  detected
+  T1053.005 Scheduled Task             agent-srv02  [SUCCESS]  detected
+
+Campaign complete: 7 techniques | 5 success, 1 blocked, 0 error
+Detection coverage: 71.4% (5/7 detected)
+Detection gaps: T1018, T1558.003
+HTML report saved to output/campaign_report.html
+```
+
 ## Safety
 
 All demo outputs use synthetic data -- RFC 5737 addresses (198.51.100.x), .test domains, and fictional hostnames. Real execution mode runs actual commands and should only be used in isolated lab environments with explicit authorization.
