@@ -1,4 +1,4 @@
-.PHONY: install dev test lint format typecheck clean demo-server demo-agent report
+.PHONY: install dev test lint format typecheck clean demo-server demo-agent report docs docs-deploy
 
 install:
 	pip install -r requirements.txt
@@ -34,6 +34,12 @@ demo-agent:
 
 report:
 	python -m attack_sim.server.reporter
+
+docs:
+	mkdocs serve
+
+docs-deploy:
+	mkdocs gh-deploy --force
 
 docker:
 	docker build -t rumaiiis/attack-simulation-framework .
