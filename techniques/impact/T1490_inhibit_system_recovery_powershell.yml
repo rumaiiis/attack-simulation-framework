@@ -1,0 +1,26 @@
+id: T1490
+name: Inhibit System Recovery (PowerShell)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Inhibit System Recovery (PowerShell). MITRE ATT&CK T1490 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Inhibit System Recovery (PowerShell)
+  subtechnique: null
+atomic_tests:
+- name: Inhibit System Recovery (PowerShell)
+  command: Get-WmiObject Win32_ShadowCopy | ForEach-Object { $_.Delete() }
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Inhibit System Recovery (PowerShell)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Win32_ShadowCopy.*Delete'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Inhibit System Recovery (PowerShell)
+demo_output: ERROR (Blocked) - PowerShell shadow copy deletion prevented

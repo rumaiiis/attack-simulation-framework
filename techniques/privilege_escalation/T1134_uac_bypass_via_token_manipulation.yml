@@ -1,0 +1,26 @@
+id: T1134
+name: UAC Bypass via Token Manipulation
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: UAC Bypass via Token Manipulation. MITRE ATT&CK T1134 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: UAC Bypass via Token Manipulation
+  subtechnique: null
+atomic_tests:
+- name: UAC Bypass via Token Manipulation
+  command: powershell -ep bypass -c "# Token manipulation - duplicate elevated token"
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: UAC Bypass via Token Manipulation\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Token'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for UAC Bypass via Token Manipulation
+demo_output: ERROR (Blocked by MDE) - Token privilege manipulation detected

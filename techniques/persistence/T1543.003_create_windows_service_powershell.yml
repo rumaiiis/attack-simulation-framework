@@ -1,0 +1,26 @@
+id: T1543.003
+name: Create Windows Service (PowerShell)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create Windows Service (PowerShell). MITRE ATT&CK T1543.003 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Create Windows Service (PowerShell)
+  subtechnique: '003'
+atomic_tests:
+- name: Create Windows Service (PowerShell)
+  command: New-Service -Name "TestPSService" -BinaryPathName "C:\Windows\Temp\payload.exe" -StartupType Automatic
+  cleanup: Remove-Service -Name "TestPSService"
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create Windows Service (PowerShell)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'New-Service'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Create Windows Service (PowerShell)
+demo_output: Service TestPSService created via PowerShell

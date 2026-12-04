@@ -1,0 +1,32 @@
+id: T1016
+name: Network Config Discovery (ipconfig /all)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Network Config Discovery (ipconfig /all). MITRE ATT&CK T1016 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Network Config Discovery (ipconfig /all)
+  subtechnique: null
+atomic_tests:
+- name: Network Config Discovery (ipconfig /all)
+  command: ipconfig /all
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Network Config Discovery (ipconfig /all)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\ipconfig.exe'\n    CommandLine|contains:\
+    \ '/all'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Network Config Discovery (ipconfig /all)
+demo_output: 'IPv4 Address: 198.51.100.50
+
+  Subnet Mask: 255.255.255.0
+
+  Default Gateway: 198.51.100.1
+
+  DNS Servers: 198.51.100.10'

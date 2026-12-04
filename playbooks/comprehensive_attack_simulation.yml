@@ -1,0 +1,120 @@
+name: "Comprehensive Attack Simulation"
+description: "Full kill-chain exercise covering all 13 ATT&CK tactical phases with 144 test cases -- mirrors enterprise purple team assessment methodology"
+author: "Attack Simulation Framework"
+version: "2.0"
+phases:
+  - name: "Phase 1 - Initial Access"
+    techniques:
+      - "T1566.001"
+      - "T1566.002"
+      - "T1091"
+      - "T1204.002"
+    delay_seconds: 10
+  - name: "Phase 2 - Execution"
+    techniques:
+      - "T1218.005"
+      - "T1218.010"
+      - "T1047"
+      - "T1059.003"
+      - "T1059.005"
+      - "T1059.001"
+    delay_seconds: 10
+  - name: "Phase 3 - Persistence"
+    techniques:
+      - "T1547.001"
+      - "T1053.005"
+      - "T1543.003"
+      - "T1136.001"
+    delay_seconds: 10
+  - name: "Phase 4 - Privilege Escalation"
+    techniques:
+      - "T1055.001"
+      - "T1055.012"
+      - "T1546.008"
+      - "T1548.002"
+      - "T1134"
+    delay_seconds: 15
+  - name: "Phase 5 - Defense Evasion"
+    techniques:
+      - "T1140"
+      - "T1112"
+      - "T1562.001"
+      - "T1070.004"
+      - "T1564.004"
+      - "T1036.005"
+      - "T1027"
+      - "T1218.004"
+      - "T1197"
+      - "T1070.006"
+    delay_seconds: 10
+  - name: "Phase 6 - Credential Access"
+    techniques:
+      - "T1552.001"
+      - "T1555"
+      - "T1552.004"
+      - "T1003.002"
+      - "T1003.001"
+      - "T1555.003"
+      - "T1003.005"
+      - "T1552.002"
+    delay_seconds: 15
+  - name: "Phase 7 - Discovery"
+    techniques:
+      - "T1082"
+      - "T1057"
+      - "T1033"
+      - "T1016"
+      - "T1049"
+      - "T1007"
+      - "T1518"
+      - "T1518.001"
+      - "T1087.001"
+      - "T1087.002"
+      - "T1069.001"
+      - "T1069.002"
+      - "T1201"
+      - "T1124"
+      - "T1135"
+    delay_seconds: 5
+  - name: "Phase 8 - Lateral Movement"
+    techniques:
+      - "T1021.002"
+      - "T1021.001"
+      - "T1021.006"
+    delay_seconds: 15
+  - name: "Phase 9 - Collection"
+    techniques:
+      - "T1113"
+      - "T1005"
+      - "T1074.001"
+      - "T1560.001"
+      - "T1115"
+    delay_seconds: 10
+  - name: "Phase 10 - Command and Control"
+    techniques:
+      - "T1105"
+      - "T1071.001"
+    delay_seconds: 10
+  - name: "Phase 11 - Exfiltration"
+    techniques:
+      - "T1030"
+      - "T1041"
+      - "T1048.003"
+    delay_seconds: 15
+  - name: "Phase 12 - Impact"
+    techniques:
+      - "T1486"
+      - "T1489"
+      - "T1490"
+    delay_seconds: 15
+  - name: "Phase 13 - Advanced Bypass"
+    techniques:
+      - "T1574.002"
+      - "T1562.001"
+      - "T1003.001"
+      - "T1546.003"
+      - "T1200"
+      - "T1053.005"
+      - "T1134.002"
+      - "T1204.002"
+    delay_seconds: 10

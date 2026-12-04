@@ -1,0 +1,26 @@
+id: T1021.002
+name: SMB Execution
+tactic: lateral_movement
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: SMB Execution. MITRE ATT&CK T1021.002 - Lateral Movement.'
+mitre_attack:
+  tactic: Lateral Movement
+  tactic_id: TA0008
+  technique: SMB Execution
+  subtechnique: '002'
+atomic_tests:
+- name: SMB Execution
+  command: wmic /node:"dc01.corp.test" process call create "C:\Windows\Temp\payload.exe"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: SMB Execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\wmic.exe'\n    CommandLine|contains: '/node:'\n  condition:\
+    \ selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for SMB Execution
+demo_output: Remote process creation on dc01.corp.test via WMI

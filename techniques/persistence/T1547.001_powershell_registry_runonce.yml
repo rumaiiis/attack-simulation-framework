@@ -1,0 +1,26 @@
+id: T1547.001
+name: PowerShell Registry RunOnce
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: PowerShell Registry RunOnce. MITRE ATT&CK T1547.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: PowerShell Registry RunOnce
+  subtechnique: '001'
+atomic_tests:
+- name: PowerShell Registry RunOnce
+  command: Set-ItemProperty -Path "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce" -Name "TestPS" -Value "C:\Windows\Temp\payload.exe"
+  cleanup: Remove-ItemProperty -Path "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce" -Name "TestPS"
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: PowerShell Registry RunOnce\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Set-ItemProperty'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for PowerShell Registry RunOnce
+demo_output: Registry RunOnce key set via PowerShell

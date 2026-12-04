@@ -1,0 +1,26 @@
+id: T1574.002
+name: DLL Side-Loading via Signed Binary
+tactic: advanced_bypass
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: DLL Side-Loading via Signed Binary. MITRE ATT&CK T1574.002 - Advanced Bypass Tests.'
+mitre_attack:
+  tactic: Advanced Bypass Tests
+  tactic_id: TA0004
+  technique: DLL Side-Loading via Signed Binary
+  subtechnique: '002'
+atomic_tests:
+- name: DLL Side-Loading via Signed Binary
+  command: copy C:\Windows\System32\calc.exe %temp%\legit.exe && copy %temp%\malicious.dll %temp%\version.dll && %temp%\legit.exe
+  cleanup: del %temp%\legit.exe %temp%\version.dll
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: DLL Side-Loading via Signed Binary\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\legit.exe'\n    CommandLine|contains:\
+    \ 'version.dll'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for DLL Side-Loading via Signed Binary
+demo_output: ERROR (Blocked by MDE) - DLL side-loading detected, unsigned DLL blocked

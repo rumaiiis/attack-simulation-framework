@@ -1,0 +1,26 @@
+id: T1136.001
+name: Create a user account (PowerShell)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create a user account (PowerShell). MITRE ATT&CK T1136.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Create a user account (PowerShell)
+  subtechnique: '001'
+atomic_tests:
+- name: Create a user account (PowerShell)
+  command: New-LocalUser -Name "TestUserPS" -Password (ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force)
+  cleanup: Remove-LocalUser -Name "TestUserPS"
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create a user account (PowerShell)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'New-LocalUser'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4720
+    description: Process creation event for Create a user account (PowerShell)
+demo_output: Local user TestUserPS created via PowerShell

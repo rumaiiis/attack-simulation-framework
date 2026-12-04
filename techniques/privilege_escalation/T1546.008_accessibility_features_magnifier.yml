@@ -1,0 +1,26 @@
+id: T1546.008
+name: Accessibility Features - Magnifier
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Accessibility Features - Magnifier. MITRE ATT&CK T1546.008 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: Accessibility Features
+  subtechnique: 008
+atomic_tests:
+- name: Accessibility Features - Magnifier
+  command: copy /Y C:\Windows\System32\cmd.exe C:\Windows\System32\Magnify.exe
+  cleanup: copy /Y C:\Windows\System32\Magnify.exe.bak C:\Windows\System32\Magnify.exe
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Accessibility Features - Magnifier\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains:\
+    \ 'Magnify.exe'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Accessibility Features - Magnifier
+demo_output: ERROR (Blocked) - Magnify.exe binary replacement prevented

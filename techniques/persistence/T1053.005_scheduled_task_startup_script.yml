@@ -1,0 +1,26 @@
+id: T1053.005
+name: Scheduled Task Startup Script
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Scheduled Task Startup Script. MITRE ATT&CK T1053.005 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Scheduled Task Startup Script
+  subtechnique: '005'
+atomic_tests:
+- name: Scheduled Task Startup Script
+  command: schtasks /create /tn "TestStartupTask" /tr "C:\Windows\Temp\payload.exe" /sc onstart /ru System /f
+  cleanup: schtasks /delete /tn "TestStartupTask" /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Scheduled Task Startup Script\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\schtasks.exe'\n    CommandLine|contains:\
+    \ '/create'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4698
+    description: Process creation event for Scheduled Task Startup Script
+demo_output: 'SUCCESS: The scheduled task TestStartupTask has been created'

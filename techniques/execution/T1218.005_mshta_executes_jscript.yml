@@ -1,0 +1,26 @@
+id: T1218.005
+name: Mshta executes JScript
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Mshta executes JScript. MITRE ATT&CK T1218.005 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Mshta executes JScript
+  subtechnique: '005'
+atomic_tests:
+- name: Mshta executes JScript
+  command: mshta javascript:a=new%20ActiveXObject("WScript.Shell");a.Run("calc.exe");close();
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Mshta executes JScript\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\mshta.exe'\n    CommandLine|contains: 'javascript'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Mshta executes JScript
+demo_output: ERROR (Blocked by ASR) - mshta.exe script execution prevented

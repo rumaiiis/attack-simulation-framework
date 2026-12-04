@@ -1,0 +1,26 @@
+id: T1564.004
+name: Hide Artifacts - Alternate Data Streams
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Hide Artifacts - Alternate Data Streams. MITRE ATT&CK T1564.004 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Hide Artifacts
+  subtechnique: '004'
+atomic_tests:
+- name: Hide Artifacts - Alternate Data Streams
+  command: echo "hidden payload" > %temp%\normal.txt:hidden.txt
+  cleanup: del %temp%\normal.txt
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Hide Artifacts - Alternate Data Streams\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains:\
+    \ ':hidden'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Hide Artifacts - Alternate Data Streams
+demo_output: Data written to alternate data stream normal.txt:hidden.txt

@@ -1,0 +1,26 @@
+id: T1059.003
+name: Create and Execute Batch Script
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create and Execute Batch Script. MITRE ATT&CK T1059.003 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Create and Execute Batch Script
+  subtechnique: '003'
+atomic_tests:
+- name: Create and Execute Batch Script
+  command: echo @echo off > %temp%\test.bat && echo whoami >> %temp%\test.bat && %temp%\test.bat
+  cleanup: del %temp%\test.bat
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create and Execute Batch Script\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains:\
+    \ '.bat'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Create and Execute Batch Script
+demo_output: WORKSTATION\testuser

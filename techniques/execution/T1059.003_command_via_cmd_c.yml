@@ -1,0 +1,26 @@
+id: T1059.003
+name: Command via cmd /c
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Command via cmd /c. MITRE ATT&CK T1059.003 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Command via cmd /c
+  subtechnique: '003'
+atomic_tests:
+- name: Command via cmd /c
+  command: cmd /c whoami
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Command via cmd /c\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: '/c whoami'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Command via cmd /c
+demo_output: WORKSTATION\testuser

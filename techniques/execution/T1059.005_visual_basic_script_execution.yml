@@ -1,0 +1,26 @@
+id: T1059.005
+name: Visual Basic Script Execution
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Visual Basic Script Execution. MITRE ATT&CK T1059.005 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Visual Basic Script Execution
+  subtechnique: '005'
+atomic_tests:
+- name: Visual Basic Script Execution
+  command: cscript //nologo %temp%\test_vbs.vbs
+  cleanup: del %temp%\test_vbs.vbs
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Visual Basic Script Execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cscript.exe'\n    CommandLine|contains:\
+    \ '.vbs'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Visual Basic Script Execution
+demo_output: ERROR (Blocked by ASR) - VBScript execution prevented by attack surface reduction

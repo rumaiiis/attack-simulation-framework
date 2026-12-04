@@ -1,0 +1,26 @@
+id: T1021.002
+name: SMB File Copy
+tactic: lateral_movement
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: SMB File Copy. MITRE ATT&CK T1021.002 - Lateral Movement.'
+mitre_attack:
+  tactic: Lateral Movement
+  tactic_id: TA0008
+  technique: SMB File Copy
+  subtechnique: '002'
+atomic_tests:
+- name: SMB File Copy
+  command: copy C:\Windows\Temp\payload.exe \\dc01.corp.test\C$\Windows\Temp\payload.exe
+  cleanup: del \\dc01.corp.test\C$\Windows\Temp\payload.exe
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: SMB File Copy\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: '\\\\\\\\.*\\\\C\\\
+    $'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for SMB File Copy
+demo_output: File copied to remote admin share on dc01.corp.test

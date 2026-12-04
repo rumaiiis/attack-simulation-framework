@@ -1,0 +1,30 @@
+id: T1082
+name: System Information Discovery (systeminfo)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: System Information Discovery (systeminfo). MITRE ATT&CK T1082 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: System Information Discovery (systeminfo)
+  subtechnique: null
+atomic_tests:
+- name: System Information Discovery (systeminfo)
+  command: systeminfo
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: System Information Discovery (systeminfo)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\systeminfo.exe'\n  condition:\
+    \ selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for System Information Discovery (systeminfo)
+demo_output: 'Host Name: WORKSTATION-01
+
+  OS Name: Microsoft Windows 10 Enterprise
+
+  OS Version: 10.0.19045'

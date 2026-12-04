@@ -83,6 +83,8 @@ class TechniqueLibrary:
             tactic=data.get("tactic", ""),
             platform=data.get("platform", "windows"),
             description=data.get("description", ""),
+            risk_level=data.get("risk_level", ""),
+            demo_output=data.get("demo_output", ""),
             atomic_tests=atomic_tests,
             detection=detection,
             mitre_attack=mitre,

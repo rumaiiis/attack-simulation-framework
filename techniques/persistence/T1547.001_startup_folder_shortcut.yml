@@ -1,0 +1,26 @@
+id: T1547.001
+name: Startup Folder Shortcut
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Startup Folder Shortcut. MITRE ATT&CK T1547.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Startup Folder Shortcut
+  subtechnique: '001'
+atomic_tests:
+- name: Startup Folder Shortcut
+  command: copy NUL "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\test_persist.lnk"
+  cleanup: del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\test_persist.lnk"
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Startup Folder Shortcut\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: 'Startup'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Startup Folder Shortcut
+demo_output: Shortcut created in Startup folder

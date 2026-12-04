@@ -1,0 +1,26 @@
+id: T1547.001
+name: Reg Key Run (HKLM)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Reg Key Run (HKLM). MITRE ATT&CK T1547.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Reg Key Run (HKLM)
+  subtechnique: '001'
+atomic_tests:
+- name: Reg Key Run (HKLM)
+  command: reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v TestPersist /t REG_SZ /d "C:\Windows\Temp\payload.exe" /f
+  cleanup: reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v TestPersist /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Reg Key Run (HKLM)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains: 'CurrentVersion\\\
+    \\Run'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Reg Key Run (HKLM)
+demo_output: The operation completed successfully - HKLM Run key added

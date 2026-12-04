@@ -1,0 +1,26 @@
+id: T1552.004
+name: Private Keys (certutil export)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Private Keys (certutil export). MITRE ATT&CK T1552.004 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: Private Keys (certutil export)
+  subtechnique: '004'
+atomic_tests:
+- name: Private Keys (certutil export)
+  command: certutil -exportPFX -p "TestExport" my "TestCert" %temp%\exported_cert.pfx
+  cleanup: del %temp%\exported_cert.pfx
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Private Keys (certutil export)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\certutil.exe'\n    CommandLine|contains:\
+    \ '-exportPFX'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Private Keys (certutil export)
+demo_output: Certificate export attempted via certutil

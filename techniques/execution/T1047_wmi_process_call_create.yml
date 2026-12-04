@@ -1,0 +1,26 @@
+id: T1047
+name: WMI Process Call Create
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: WMI Process Call Create. MITRE ATT&CK T1047 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: WMI Process Call Create
+  subtechnique: null
+atomic_tests:
+- name: WMI Process Call Create
+  command: wmic process call create "calc.exe"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: WMI Process Call Create\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\wmic.exe'\n    CommandLine|contains: 'process\
+    \ call create'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for WMI Process Call Create
+demo_output: Executing (Win32_Process)->Create() - ReturnValue = 0; ProcessId = 4512

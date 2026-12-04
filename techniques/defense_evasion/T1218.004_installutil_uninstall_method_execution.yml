@@ -1,0 +1,26 @@
+id: T1218.004
+name: InstallUtil Uninstall Method Execution
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: InstallUtil Uninstall Method Execution. MITRE ATT&CK T1218.004 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: InstallUtil Uninstall Method Execution
+  subtechnique: '004'
+atomic_tests:
+- name: InstallUtil Uninstall Method Execution
+  command: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\InstallUtil.exe /logfile= /LogToConsole=false /U %temp%\test.dll
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: InstallUtil Uninstall Method Execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\InstallUtil.exe'\n    CommandLine|contains:\
+    \ '/U'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for InstallUtil Uninstall Method Execution
+demo_output: ERROR (Blocked) - InstallUtil uninstall method execution blocked by ASR

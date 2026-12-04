@@ -1,0 +1,26 @@
+id: T1136.001
+name: Create a user account (net user)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create a user account (net user). MITRE ATT&CK T1136.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Create a user account (net user)
+  subtechnique: '001'
+atomic_tests:
+- name: Create a user account (net user)
+  command: net user TestUser01 P@ssw0rd123! /add
+  cleanup: net user TestUser01 /delete
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create a user account (net user)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains:\
+    \ '/add'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4720
+    description: Process creation event for Create a user account (net user)
+demo_output: The command completed successfully - User TestUser01 created

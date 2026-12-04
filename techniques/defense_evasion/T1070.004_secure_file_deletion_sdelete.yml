@@ -1,0 +1,26 @@
+id: T1070.004
+name: Secure File Deletion (SDelete)
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Secure File Deletion (SDelete). MITRE ATT&CK T1070.004 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Secure File Deletion (SDelete)
+  subtechnique: '004'
+atomic_tests:
+- name: Secure File Deletion (SDelete)
+  command: sdelete64.exe -accepteula -p 3 %temp%\test_evidence.txt
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Secure File Deletion (SDelete)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\sdelete64.exe'\n    CommandLine|contains:\
+    \ '-p 3'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Secure File Deletion (SDelete)
+demo_output: SDelete - secure delete completed, 3 passes

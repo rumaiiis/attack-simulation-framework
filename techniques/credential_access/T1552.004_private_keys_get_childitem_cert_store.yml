@@ -1,0 +1,26 @@
+id: T1552.004
+name: Private Keys (Get-ChildItem cert store)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Private Keys (Get-ChildItem cert store). MITRE ATT&CK T1552.004 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: Private Keys (Get-ChildItem cert store)
+  subtechnique: '004'
+atomic_tests:
+- name: Private Keys (Get-ChildItem cert store)
+  command: Get-ChildItem -Path Cert:\LocalMachine\My | Format-List Subject,Thumbprint,HasPrivateKey
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Private Keys (Get-ChildItem cert store)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Cert:\\\\LocalMachine'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Private Keys (Get-ChildItem cert store)
+demo_output: Enumerated LocalMachine certificate store for private keys

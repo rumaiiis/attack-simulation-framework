@@ -1,0 +1,26 @@
+id: T1543.003
+name: Create Windows Service (sc create)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create Windows Service (sc create). MITRE ATT&CK T1543.003 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Create Windows Service (sc create)
+  subtechnique: '003'
+atomic_tests:
+- name: Create Windows Service (sc create)
+  command: sc create TestService binPath= "C:\Windows\Temp\payload.exe" start= auto
+  cleanup: sc delete TestService
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create Windows Service (sc create)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\sc.exe'\n    CommandLine|contains:\
+    \ 'create'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4697
+    description: Process creation event for Create Windows Service (sc create)
+demo_output: '[SC] CreateService SUCCESS'

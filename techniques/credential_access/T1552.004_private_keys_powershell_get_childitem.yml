@@ -1,0 +1,26 @@
+id: T1552.004
+name: Private Keys (PowerShell Get-ChildItem)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Private Keys (PowerShell Get-ChildItem). MITRE ATT&CK T1552.004 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: Private Keys (PowerShell Get-ChildItem)
+  subtechnique: '004'
+atomic_tests:
+- name: Private Keys (PowerShell Get-ChildItem)
+  command: Get-ChildItem -Path Cert:\CurrentUser\My -Recurse | Where-Object { $_.HasPrivateKey }
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Private Keys (PowerShell Get-ChildItem)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'HasPrivateKey'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Private Keys (PowerShell Get-ChildItem)
+demo_output: Enumerated certificates with private keys in CurrentUser store

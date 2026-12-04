@@ -1,0 +1,26 @@
+id: T1091
+name: Replication via Removable Media - Autorun Execution
+tactic: initial_access
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Replication via Removable Media - Autorun Execution. MITRE ATT&CK T1091 - Initial Access.'
+mitre_attack:
+  tactic: Initial Access
+  tactic_id: TA0001
+  technique: Replication via Removable Media
+  subtechnique: null
+atomic_tests:
+- name: Replication via Removable Media - Autorun Execution
+  command: echo 'autorun test' > \\?\removable_media_test.txt
+  cleanup: del \\?\removable_media_test.txt
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Replication via Removable Media - Autorun Execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains:\
+    \ 'autorun'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Replication via Removable Media - Autorun Execution
+demo_output: Autorun test file created - simulating USB malware spread

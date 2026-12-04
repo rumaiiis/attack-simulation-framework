@@ -1,0 +1,26 @@
+id: T1134.002
+name: Token Privilege Escalation
+tactic: advanced_bypass
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Token Privilege Escalation. MITRE ATT&CK T1134.002 - Advanced Bypass Tests.'
+mitre_attack:
+  tactic: Advanced Bypass Tests
+  tactic_id: TA0004
+  technique: Token Privilege Escalation
+  subtechnique: '002'
+atomic_tests:
+- name: Token Privilege Escalation
+  command: powershell -ep bypass -c "# Token privilege escalation - enable SeDebugPrivilege"
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Token Privilege Escalation\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'SeDebugPrivilege'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Token Privilege Escalation
+demo_output: ERROR (Blocked by MDE) - Token privilege escalation attempt detected

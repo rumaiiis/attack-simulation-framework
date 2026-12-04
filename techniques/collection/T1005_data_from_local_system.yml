@@ -1,0 +1,26 @@
+id: T1005
+name: Data from Local System
+tactic: collection
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Data from Local System. MITRE ATT&CK T1005 - Collection.'
+mitre_attack:
+  tactic: Collection
+  tactic_id: TA0009
+  technique: Data from Local System
+  subtechnique: null
+atomic_tests:
+- name: Data from Local System
+  command: dir /s /b C:\Users\*\Documents\*.docx C:\Users\*\Documents\*.xlsx C:\Users\*\Desktop\*.pdf 2>nul
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Data from Local System\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: 'dir /s'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Data from Local System
+demo_output: Enumerated sensitive documents across user profiles

@@ -1,0 +1,26 @@
+id: T1021.006
+name: WinRM PowerShell Remoting
+tactic: lateral_movement
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: WinRM PowerShell Remoting. MITRE ATT&CK T1021.006 - Lateral Movement.'
+mitre_attack:
+  tactic: Lateral Movement
+  tactic_id: TA0008
+  technique: WinRM PowerShell Remoting
+  subtechnique: '006'
+atomic_tests:
+- name: WinRM PowerShell Remoting
+  command: Invoke-Command -ComputerName dc01.corp.test -ScriptBlock { whoami }
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: WinRM PowerShell Remoting\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Invoke-Command'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for WinRM PowerShell Remoting
+demo_output: CORP\admin - PowerShell remoting session to dc01.corp.test

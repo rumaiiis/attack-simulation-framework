@@ -1,0 +1,26 @@
+id: T1136.001
+name: Create a user account (CMD /add)
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Create a user account (CMD /add). MITRE ATT&CK T1136.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Create a user account (CMD /add)
+  subtechnique: '001'
+atomic_tests:
+- name: Create a user account (CMD /add)
+  command: net user TestUserCMD P@ssw0rd123! /add /comment:"Test account"
+  cleanup: net user TestUserCMD /delete
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Create a user account (CMD /add)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains:\
+    \ '/add'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4720
+    description: Process creation event for Create a user account (CMD /add)
+demo_output: The command completed successfully - User TestUserCMD created

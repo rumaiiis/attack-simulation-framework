@@ -200,6 +200,23 @@ def main() -> None:
         prog="attack-sim-server",
         description="Attack Simulation Framework -- C2 Server",
     )
+    sub = parser.add_subparsers(dest="command")
+
+    # Default: run server
+    run_p = sub.add_parser("serve", help="Start the C2 server")
+    run_p.add_argument("--host", default="0.0.0.0", help="Bind address")
+    run_p.add_argument("--port", type=int, default=8443, help="Listen port")
+    run_p.add_argument("--demo", action="store_true", help="Populate synthetic demo data on startup")
+    run_p.add_argument("--db-path", default="./data/server.db", help="SQLite database path")
+    run_p.add_argument("--techniques-dir", default="./techniques", help="YAML techniques directory")
+
+    # Demo report
+    demo_p = sub.add_parser("demo-report", help="Generate a demo exercise report with 144 synthetic test cases")
+    demo_p.add_argument("--output", "-o", default="demo_exercise_report.html", help="Output HTML file path")
+    demo_p.add_argument("--client", default="Demo Organization", help="Client name for the report")
+    demo_p.add_argument("--date", default="December 2026", help="Report date string")
+
+    # Backward compat: top-level flags for serve
     parser.add_argument("--host", default="0.0.0.0", help="Bind address")
     parser.add_argument("--port", type=int, default=8443, help="Listen port")
     parser.add_argument("--demo", action="store_true", help="Populate synthetic demo data on startup")
@@ -207,6 +224,17 @@ def main() -> None:
     parser.add_argument("--techniques-dir", default="./techniques", help="YAML techniques directory")
 
     args = parser.parse_args()
+
+    if args.command == "demo-report":
+        from attack_sim.server.exercise_report import generate_demo_report
+
+        path = generate_demo_report(
+            client_name=args.client,
+            report_date=args.date,
+            output_path=args.output,
+        )
+        print(f"Exercise report generated: {path}")
+        return
 
     config: dict[str, Any] = {
         "DB_PATH": args.db_path,

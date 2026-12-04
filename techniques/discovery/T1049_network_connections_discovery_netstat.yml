@@ -1,0 +1,28 @@
+id: T1049
+name: Network Connections Discovery (netstat)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Network Connections Discovery (netstat). MITRE ATT&CK T1049 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Network Connections Discovery (netstat)
+  subtechnique: null
+atomic_tests:
+- name: Network Connections Discovery (netstat)
+  command: netstat -ano
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Network Connections Discovery (netstat)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\netstat.exe'\n    CommandLine|contains:\
+    \ '-ano'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Network Connections Discovery (netstat)
+demo_output: 'TCP    198.51.100.50:445     198.51.100.10:49152   ESTABLISHED     4
+
+  TCP    198.51.100.50:3389    203.0.113.5:52431     ESTABLISHED     1248'

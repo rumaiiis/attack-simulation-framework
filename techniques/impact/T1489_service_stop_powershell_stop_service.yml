@@ -1,0 +1,26 @@
+id: T1489
+name: Service Stop (PowerShell Stop-Service)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Service Stop (PowerShell Stop-Service). MITRE ATT&CK T1489 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Service Stop (PowerShell Stop-Service)
+  subtechnique: null
+atomic_tests:
+- name: Service Stop (PowerShell Stop-Service)
+  command: Stop-Service -Name "WinDefend" -Force
+  cleanup: Start-Service -Name "WinDefend"
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Service Stop (PowerShell Stop-Service)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Stop-Service'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Service Stop (PowerShell Stop-Service)
+demo_output: ERROR (Blocked) - Cannot stop WinDefend service due to tamper protection

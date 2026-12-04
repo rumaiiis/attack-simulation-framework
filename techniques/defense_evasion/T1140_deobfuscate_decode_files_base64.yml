@@ -1,0 +1,26 @@
+id: T1140
+name: Deobfuscate/Decode Files (base64)
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Deobfuscate/Decode Files (base64). MITRE ATT&CK T1140 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Deobfuscate/Decode Files (base64)
+  subtechnique: null
+atomic_tests:
+- name: Deobfuscate/Decode Files (base64)
+  command: powershell -ep bypass -c "[System.Convert]::FromBase64String('dGVzdA==') | Set-Content -Path $env:temp\decoded.bin -Encoding Byte"
+  cleanup: del %temp%\decoded.bin
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Deobfuscate/Decode Files (base64)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'FromBase64String'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Deobfuscate/Decode Files (base64)
+demo_output: Base64 decoded content written to temp directory

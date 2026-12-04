@@ -1,0 +1,26 @@
+id: T1055.001
+name: Process Injection via Section Map
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Process Injection via Section Map. MITRE ATT&CK T1055.001 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: Process Injection via Section Map
+  subtechnique: '001'
+atomic_tests:
+- name: Process Injection via Section Map
+  command: powershell -ep bypass -c "# NtMapViewOfSection injection simulation"
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Process Injection via Section Map\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'MapViewOfSection'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Process Injection via Section Map
+demo_output: ERROR (Blocked by MDE) - Section mapping injection blocked

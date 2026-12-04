@@ -1,0 +1,26 @@
+id: T1055.012
+name: Process Injection via Module Stomping
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Process Injection via Module Stomping. MITRE ATT&CK T1055.012 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: Process Injection via Module Stomping
+  subtechnique: '012'
+atomic_tests:
+- name: Process Injection via Module Stomping
+  command: powershell -ep bypass -c "# Module stomping - overwrite legitimate DLL in memory"
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Process Injection via Module Stomping\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Module Stomping'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Process Injection via Module Stomping
+demo_output: ERROR (Blocked by MDE) - Module stomping detected via memory integrity check

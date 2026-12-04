@@ -1,0 +1,26 @@
+id: T1547.001
+name: Startup Folder Payload
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Startup Folder Payload. MITRE ATT&CK T1547.001 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Startup Folder Payload
+  subtechnique: '001'
+atomic_tests:
+- name: Startup Folder Payload
+  command: copy C:\Windows\System32\calc.exe "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\calc.exe"
+  cleanup: del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\calc.exe"
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Startup Folder Payload\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: 'Startup'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Startup Folder Payload
+demo_output: Payload copied to Startup folder

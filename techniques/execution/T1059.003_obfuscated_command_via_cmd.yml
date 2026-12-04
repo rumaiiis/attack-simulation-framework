@@ -1,0 +1,26 @@
+id: T1059.003
+name: Obfuscated Command via cmd
+tactic: execution
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Obfuscated Command via cmd. MITRE ATT&CK T1059.003 - Execution.'
+mitre_attack:
+  tactic: Execution
+  tactic_id: TA0002
+  technique: Obfuscated Command via cmd
+  subtechnique: '003'
+atomic_tests:
+- name: Obfuscated Command via cmd
+  command: cmd /c "s^e^t a=who&&s^e^t b=ami&&call %a%%b%"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Obfuscated Command via cmd\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: 's^e^t'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Obfuscated Command via cmd
+demo_output: WORKSTATION\testuser (obfuscated command executed)

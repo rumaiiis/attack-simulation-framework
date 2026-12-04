@@ -1,0 +1,32 @@
+id: T1069.001
+name: Local Groups Discovery (net localgroup)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Local Groups Discovery (net localgroup). MITRE ATT&CK T1069.001 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Local Groups Discovery (net localgroup)
+  subtechnique: '001'
+atomic_tests:
+- name: Local Groups Discovery (net localgroup)
+  command: net localgroup
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Local Groups Discovery (net localgroup)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains:\
+    \ 'localgroup'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Local Groups Discovery (net localgroup)
+demo_output: '*Administrators
+
+  *Backup Operators
+
+  *Remote Desktop Users
+
+  *Users'

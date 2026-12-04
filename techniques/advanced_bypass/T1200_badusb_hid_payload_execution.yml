@@ -1,0 +1,26 @@
+id: T1200
+name: BadUSB HID Payload Execution
+tactic: advanced_bypass
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: BadUSB HID Payload Execution. MITRE ATT&CK T1200 - Advanced Bypass Tests.'
+mitre_attack:
+  tactic: Advanced Bypass Tests
+  tactic_id: TA0004
+  technique: BadUSB HID Payload Execution
+  subtechnique: null
+atomic_tests:
+- name: BadUSB HID Payload Execution
+  command: echo "Rubber Ducky / BadUSB HID injection simulation" > %temp%\badusb_test.txt
+  cleanup: del %temp%\badusb_test.txt
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: BadUSB HID Payload Execution\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: 'badusb'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for BadUSB HID Payload Execution
+demo_output: BadUSB HID injection simulation - device identified as Hacking device under InitialAccess

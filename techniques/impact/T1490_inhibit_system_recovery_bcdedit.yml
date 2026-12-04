@@ -1,0 +1,26 @@
+id: T1490
+name: Inhibit System Recovery (bcdedit)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Inhibit System Recovery (bcdedit). MITRE ATT&CK T1490 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Inhibit System Recovery (bcdedit)
+  subtechnique: null
+atomic_tests:
+- name: Inhibit System Recovery (bcdedit)
+  command: bcdedit /set {default} recoveryenabled No
+  cleanup: bcdedit /set {default} recoveryenabled Yes
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Inhibit System Recovery (bcdedit)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\bcdedit.exe'\n    CommandLine|contains:\
+    \ 'recoveryenabled'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Inhibit System Recovery (bcdedit)
+demo_output: Boot configuration modified - recovery disabled

@@ -1,0 +1,32 @@
+id: T1069.002
+name: Domain Groups Discovery (net group /domain)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Domain Groups Discovery (net group /domain). MITRE ATT&CK T1069.002 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Domain Groups Discovery (net group /domain)
+  subtechnique: '002'
+atomic_tests:
+- name: Domain Groups Discovery (net group /domain)
+  command: net group /domain
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Domain Groups Discovery (net group /domain)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains:\
+    \ 'group /domain'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Domain Groups Discovery (net group /domain)
+demo_output: '*Domain Admins
+
+  *Domain Users
+
+  *Enterprise Admins
+
+  *Schema Admins'

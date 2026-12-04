@@ -1,0 +1,26 @@
+id: T1021.006
+name: WinRM Session
+tactic: lateral_movement
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: WinRM Session. MITRE ATT&CK T1021.006 - Lateral Movement.'
+mitre_attack:
+  tactic: Lateral Movement
+  tactic_id: TA0008
+  technique: WinRM Session
+  subtechnique: '006'
+atomic_tests:
+- name: WinRM Session
+  command: winrs -r:dc01.corp.test whoami
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: WinRM Session\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\winrs.exe'\n    CommandLine|contains: '-r:'\n  condition:\
+    \ selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for WinRM Session
+demo_output: CORP\admin - WinRM session established to dc01.corp.test

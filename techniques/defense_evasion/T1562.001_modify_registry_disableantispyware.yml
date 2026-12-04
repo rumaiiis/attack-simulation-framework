@@ -1,0 +1,26 @@
+id: T1562.001
+name: Modify Registry DisableAntiSpyware
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Modify Registry DisableAntiSpyware. MITRE ATT&CK T1562.001 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Modify Registry DisableAntiSpyware
+  subtechnique: '001'
+atomic_tests:
+- name: Modify Registry DisableAntiSpyware
+  command: reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v DisableAntiSpyware /t REG_DWORD /d 1 /f
+  cleanup: reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v DisableAntiSpyware /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Modify Registry DisableAntiSpyware\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains:\
+    \ 'DisableAntiSpyware'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Modify Registry DisableAntiSpyware
+demo_output: ERROR (Blocked) - Tamper protection blocked DisableAntiSpyware modification

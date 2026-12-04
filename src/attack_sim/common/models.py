@@ -108,6 +108,8 @@ class Technique:
     tactic: str = ""
     platform: str = "windows"
     description: str = ""
+    risk_level: str = ""
+    demo_output: str = ""
     atomic_tests: list[AtomicTest] = field(default_factory=list)
     detection: Detection = field(default_factory=Detection)
     mitre_attack: MitreMapping = field(default_factory=MitreMapping)

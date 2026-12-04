@@ -1,0 +1,26 @@
+id: T1490
+name: Inhibit System Recovery (wmic shadowcopy)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Inhibit System Recovery (wmic shadowcopy). MITRE ATT&CK T1490 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Inhibit System Recovery (wmic shadowcopy)
+  subtechnique: null
+atomic_tests:
+- name: Inhibit System Recovery (wmic shadowcopy)
+  command: wmic shadowcopy delete
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Inhibit System Recovery (wmic shadowcopy)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\wmic.exe'\n    CommandLine|contains:\
+    \ 'shadowcopy delete'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Inhibit System Recovery (wmic shadowcopy)
+demo_output: ERROR (Blocked) - WMI shadow copy deletion prevented

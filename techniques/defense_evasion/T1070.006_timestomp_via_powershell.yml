@@ -1,0 +1,26 @@
+id: T1070.006
+name: Timestomp via PowerShell
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Timestomp via PowerShell. MITRE ATT&CK T1070.006 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Timestomp via PowerShell
+  subtechnique: '006'
+atomic_tests:
+- name: Timestomp via PowerShell
+  command: powershell -ep bypass -c "(Get-Item $env:temp\test.txt).CreationTime = '01/01/2020 12:00:00'"
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Timestomp via PowerShell\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'CreationTime'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Timestomp via PowerShell
+demo_output: File timestamp modified to 01/01/2020 - timestomping detected

@@ -1,0 +1,26 @@
+id: T1552.004
+name: Private Keys (dir /s *.pem)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Private Keys (dir /s *.pem). MITRE ATT&CK T1552.004 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: Private Keys (dir /s *.pem)
+  subtechnique: '004'
+atomic_tests:
+- name: Private Keys (dir /s *.pem)
+  command: dir /s /b C:\Users\*.pem C:\Users\*.key C:\Users\*.pfx 2>nul
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Private Keys (dir /s *.pem)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cmd.exe'\n    CommandLine|contains: '*.pem'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Private Keys (dir /s *.pem)
+demo_output: Searched for private key files across user directories

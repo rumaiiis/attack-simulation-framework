@@ -1,0 +1,26 @@
+id: T1055.001
+name: Process Injection via CreateRemoteThread
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Process Injection via CreateRemoteThread. MITRE ATT&CK T1055.001 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: Process Injection via CreateRemoteThread
+  subtechnique: '001'
+atomic_tests:
+- name: Process Injection via CreateRemoteThread
+  command: powershell -ep bypass -c "$p=Get-Process explorer; $h=[Kernel32]::OpenProcess(0x1F0FFF,$false,$p.Id)"
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Process Injection via CreateRemoteThread\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'OpenProcess'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Process Injection via CreateRemoteThread
+demo_output: ERROR (Blocked by MDE) - Process injection via CreateRemoteThread detected and blocked

@@ -1,0 +1,28 @@
+id: T1518
+name: Software Discovery (reg query uninstall)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Software Discovery (reg query uninstall). MITRE ATT&CK T1518 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Software Discovery (reg query uninstall)
+  subtechnique: null
+atomic_tests:
+- name: Software Discovery (reg query uninstall)
+  command: reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /v DisplayName
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Software Discovery (reg query uninstall)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains:\
+    \ 'Uninstall'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Software Discovery (reg query uninstall)
+demo_output: 'DisplayName    REG_SZ    Microsoft 365 Apps
+
+  DisplayName    REG_SZ    CrowdStrike Falcon Sensor'

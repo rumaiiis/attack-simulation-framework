@@ -1,0 +1,26 @@
+id: T1486
+name: Data Encrypted for Impact (OpenSSL)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Data Encrypted for Impact (OpenSSL). MITRE ATT&CK T1486 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Data Encrypted for Impact (OpenSSL)
+  subtechnique: null
+atomic_tests:
+- name: Data Encrypted for Impact (OpenSSL)
+  command: openssl enc -aes-256-cbc -salt -in %temp%\staging\sensitive.docx -out %temp%\staging\sensitive.docx.enc -pass pass:TestKey123
+  cleanup: del %temp%\staging\sensitive.docx.enc
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Data Encrypted for Impact (OpenSSL)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\openssl.exe'\n    CommandLine|contains:\
+    \ 'enc -aes-256-cbc'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Data Encrypted for Impact (OpenSSL)
+demo_output: File encrypted with OpenSSL AES-256-CBC - ransomware simulation

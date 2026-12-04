@@ -1,0 +1,26 @@
+id: T1112
+name: Modify Registry Security Settings
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Modify Registry Security Settings. MITRE ATT&CK T1112 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: Modify Registry Security Settings
+  subtechnique: null
+atomic_tests:
+- name: Modify Registry Security Settings
+  command: reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v DisableRealtimeMonitoring /t REG_DWORD /d 1 /f
+  cleanup: reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v DisableRealtimeMonitoring /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Modify Registry Security Settings\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains:\
+    \ 'DisableRealtimeMonitoring'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Modify Registry Security Settings
+demo_output: ERROR (Blocked) - Tamper protection prevented security setting modification

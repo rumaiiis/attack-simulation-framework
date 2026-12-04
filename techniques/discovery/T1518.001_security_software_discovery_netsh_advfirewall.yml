@@ -1,0 +1,32 @@
+id: T1518.001
+name: Security Software Discovery (netsh advfirewall)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Security Software Discovery (netsh advfirewall). MITRE ATT&CK T1518.001 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Security Software Discovery (netsh advfirewall)
+  subtechnique: '001'
+atomic_tests:
+- name: Security Software Discovery (netsh advfirewall)
+  command: netsh advfirewall show allprofiles state
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Security Software Discovery (netsh advfirewall)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\netsh.exe'\n    CommandLine|contains:\
+    \ 'advfirewall'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Security Software Discovery (netsh advfirewall)
+demo_output: 'Domain Profile Settings:
+
+  State: ON
+
+  Private Profile Settings:
+
+  State: ON'

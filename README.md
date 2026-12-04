@@ -8,45 +8,54 @@ Built for purple team exercises where you need a repeatable way to validate that
 
 ## What it does
 
-- **Technique library** -- YAML definitions for each ATT&CK technique with atomic tests, expected log sources, and inline Sigma rules
+- **Technique library** -- 155 YAML definitions covering 13 ATT&CK tactical phases with atomic tests, Sigma rules, risk levels, and demo outputs
 - **Playbooks** -- ordered phase sequences (recon, credential access, lateral movement, persistence) with configurable delays
 - **Agent/server model** -- agent registers with the server, pulls assigned playbook, executes techniques, reports results
 - **Detection scoring** -- tracks success/blocked/error per technique and whether the SIEM caught it
 - **Demo mode** -- synthetic outputs for every technique so you can test the pipeline without touching real endpoints
 
-## Techniques included
+## Technique Coverage (155 tests across 13 ATT&CK phases)
 
-| Tactic | Technique | ID |
-|---|---|---|
-| Discovery | Local Account Discovery | T1087.001 |
-| Discovery | System Info Discovery | T1082 |
-| Discovery | Remote System Discovery | T1018 |
-| Execution | PowerShell | T1059.001 |
-| Execution | Windows Command Shell | T1059.003 |
-| Credential Access | LSASS Memory Dump | T1003.001 |
-| Credential Access | Kerberoasting | T1558.003 |
-| Lateral Movement | SMB Admin Shares | T1021.002 |
-| Persistence | Registry Run Keys | T1547.001 |
-| Persistence | Scheduled Task | T1053.005 |
-| Defense Evasion | File Deletion | T1070.004 |
-| Defense Evasion | Disable Security Tools | T1562.001 |
+| Phase | Tactic | Tests | Key Techniques |
+|---|---|---|---|
+| 1 | Initial Access | 5 | T1566.001, T1566.002, T1091, T1204.002 |
+| 2 | Execution | 16 | T1218.005, T1218.010, T1047, T1059.001/003/005 |
+| 3 | Persistence | 16 | T1547.001, T1053.005, T1543.003, T1136.001 |
+| 4 | Privilege Escalation | 20 | T1055.001/012, T1546.008, T1548.002, T1134 |
+| 5 | Defense Evasion | 18 | T1140, T1112, T1562.001, T1070, T1564.004, T1036.005 |
+| 6 | Credential Access | 15 | T1552.001/004, T1555, T1003.001/002/005 |
+| 7 | Discovery | 18 | T1082, T1057, T1033, T1016, T1087, T1069, T1135 |
+| 8 | Lateral Movement | 9 | T1021.001/002/006 |
+| 9 | Collection | 6 | T1113, T1005, T1074.001, T1560.001, T1115 |
+| 10 | Command and Control | 8 | T1105, T1071.001 |
+| 11 | Exfiltration | 6 | T1030, T1041, T1048.003 |
+| 12 | Impact | 10 | T1486, T1489, T1490 |
+| 13 | Advanced Bypass | 8 | T1574.002, T1562.001, T1003.001, T1134.002 |
 
 ## Playbooks
 
+- `comprehensive_attack_simulation.yml` -- Full 13-phase kill chain with 144 test cases across all ATT&CK tactics
+- `full_attack_lifecycle.yml` -- End-to-end kill chain from initial access to impact
 - `initial_foothold.yml` -- Discovery through persistence (recon, credential harvesting, establish persistence)
 - `lateral_movement_chain.yml` -- Pivot across hosts using discovered credentials
-- `full_attack_lifecycle.yml` -- End-to-end kill chain from initial access to impact
 
 ## Project structure
 
 ```
-techniques/              YAML technique definitions by tactic
-  discovery/             T1087.001, T1082, T1018
-  credential_access/     T1003.001, T1558.003
-  execution/             T1059.001, T1059.003
-  lateral_movement/      T1021.002
-  persistence/           T1547.001, T1053.005
-  defense_evasion/       T1070.004, T1562.001
+techniques/              155 YAML technique definitions by tactic
+  initial_access/        T1566.001, T1566.002, T1091, T1204.002
+  execution/             T1218, T1047, T1059.001/003/005
+  persistence/           T1547.001, T1053.005, T1543.003, T1136.001
+  privilege_escalation/  T1055, T1546.008, T1548.002, T1134
+  defense_evasion/       T1140, T1112, T1562.001, T1070, T1564, T1036
+  credential_access/     T1552, T1555, T1003.001/002/005
+  discovery/             T1082, T1057, T1033, T1016, T1087, T1069
+  lateral_movement/      T1021.001/002/006
+  collection/            T1113, T1005, T1074, T1560, T1115
+  command_and_control/   T1105, T1071.001
+  exfiltration/          T1030, T1041, T1048.003
+  impact/                T1486, T1489, T1490
+  advanced_bypass/       T1574.002, T1562.001, T1134.002
 playbooks/               Attack chain playbook definitions
 src/attack_sim/
   common/
@@ -126,7 +135,7 @@ docker run --rm -p 8443:8443 rumaiiis/attack-simulation-framework
 $ attack-sim-server --demo --port 8443
 
 [*] Attack Simulation Framework v1.0
-[*] Loaded 12 techniques across 6 tactics
+[*] Loaded 155 techniques across 13 tactics
 [*] Loaded 3 playbooks
 [*] Demo mode: synthetic agents and execution
 [*] Server listening on https://192.0.2.10:8443

@@ -1,0 +1,26 @@
+id: T1486
+name: Data Encrypted for Impact (GPG)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Data Encrypted for Impact (GPG). MITRE ATT&CK T1486 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Data Encrypted for Impact (GPG)
+  subtechnique: null
+atomic_tests:
+- name: Data Encrypted for Impact (GPG)
+  command: gpg --batch --yes --passphrase "TestKey123" -c %temp%\staging\sensitive.docx
+  cleanup: del %temp%\staging\sensitive.docx.gpg
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Data Encrypted for Impact (GPG)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\gpg.exe'\n    CommandLine|contains:\
+    \ '--passphrase'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Data Encrypted for Impact (GPG)
+demo_output: File encrypted with GPG symmetric cipher - ransomware simulation

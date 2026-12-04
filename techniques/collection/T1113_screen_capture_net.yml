@@ -1,0 +1,26 @@
+id: T1113
+name: Screen Capture (.NET)
+tactic: collection
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Screen Capture (.NET). MITRE ATT&CK T1113 - Collection.'
+mitre_attack:
+  tactic: Collection
+  tactic_id: TA0009
+  technique: Screen Capture (.NET)
+  subtechnique: null
+atomic_tests:
+- name: Screen Capture (.NET)
+  command: powershell -ep bypass -c "$b=[Drawing.Bitmap]::new(1920,1080); $g=[Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0,0,0,0,$b.Size); $b.Save("$env:temp\screenshot.png")"
+  cleanup: del %temp%\screenshot.png
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Screen Capture (.NET)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains: 'CopyFromScreen'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Screen Capture (.NET)
+demo_output: Screenshot captured via .NET Graphics - saved to temp

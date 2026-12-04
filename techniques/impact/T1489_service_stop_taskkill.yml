@@ -1,0 +1,26 @@
+id: T1489
+name: Service Stop (taskkill)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Service Stop (taskkill). MITRE ATT&CK T1489 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Service Stop (taskkill)
+  subtechnique: null
+atomic_tests:
+- name: Service Stop (taskkill)
+  command: taskkill /F /IM MsMpEng.exe
+  cleanup: null
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Service Stop (taskkill)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\taskkill.exe'\n    CommandLine|contains: '/F\
+    \ /IM'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Service Stop (taskkill)
+demo_output: 'ERROR: Access is denied - Cannot terminate protected process MsMpEng.exe'

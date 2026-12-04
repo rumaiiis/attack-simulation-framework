@@ -1,0 +1,26 @@
+id: T1053.005
+name: Scheduled Task via XML
+tactic: persistence
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: Scheduled Task via XML. MITRE ATT&CK T1053.005 - Persistence.'
+mitre_attack:
+  tactic: Persistence
+  tactic_id: TA0003
+  technique: Scheduled Task via XML
+  subtechnique: '005'
+atomic_tests:
+- name: Scheduled Task via XML
+  command: schtasks /create /xml "%temp%\task.xml" /tn "TestXMLTask" /f
+  cleanup: schtasks /delete /tn "TestXMLTask" /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Scheduled Task via XML\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\schtasks.exe'\n    CommandLine|contains: '/xml'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4698
+    description: Process creation event for Scheduled Task via XML
+demo_output: 'SUCCESS: The scheduled task TestXMLTask created from XML'

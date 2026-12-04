@@ -1,0 +1,26 @@
+id: T1021.001
+name: RDP Enable via Registry
+tactic: lateral_movement
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: RDP Enable via Registry. MITRE ATT&CK T1021.001 - Lateral Movement.'
+mitre_attack:
+  tactic: Lateral Movement
+  tactic_id: TA0008
+  technique: RDP Enable via Registry
+  subtechnique: '001'
+atomic_tests:
+- name: RDP Enable via Registry
+  command: reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 0 /f
+  cleanup: reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 1 /f
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: RDP Enable via Registry\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\reg.exe'\n    CommandLine|contains: 'fDenyTSConnections'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for RDP Enable via Registry
+demo_output: RDP enabled via registry modification

@@ -1,0 +1,26 @@
+id: T1124
+name: System Time Discovery (w32tm /tz)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: System Time Discovery (w32tm /tz). MITRE ATT&CK T1124 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: System Time Discovery (w32tm /tz)
+  subtechnique: null
+atomic_tests:
+- name: System Time Discovery (w32tm /tz)
+  command: w32tm /tz
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: System Time Discovery (w32tm /tz)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\w32tm.exe'\n    CommandLine|contains:\
+    \ '/tz'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for System Time Discovery (w32tm /tz)
+demo_output: 'Time zone: Current:TIME_ZONE_ID_STANDARD Bias: -240min (UTC=+04:00)'

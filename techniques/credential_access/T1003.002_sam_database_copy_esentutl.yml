@@ -1,0 +1,26 @@
+id: T1003.002
+name: SAM Database Copy (esentutl)
+tactic: credential_access
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: SAM Database Copy (esentutl). MITRE ATT&CK T1003.002 - Credential Access.'
+mitre_attack:
+  tactic: Credential Access
+  tactic_id: TA0006
+  technique: SAM Database Copy (esentutl)
+  subtechnique: '002'
+atomic_tests:
+- name: SAM Database Copy (esentutl)
+  command: esentutl.exe /y /vss C:\Windows\System32\config\SAM /d %temp%\sam_copy.hiv
+  cleanup: del %temp%\sam_copy.hiv
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: SAM Database Copy (esentutl)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\esentutl.exe'\n    CommandLine|contains:\
+    \ '/vss'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for SAM Database Copy (esentutl)
+demo_output: SAM database copied via esentutl VSS shadow copy

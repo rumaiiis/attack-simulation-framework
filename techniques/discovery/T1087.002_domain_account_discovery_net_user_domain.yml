@@ -1,0 +1,26 @@
+id: T1087.002
+name: Domain Account Discovery (net user /domain)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Domain Account Discovery (net user /domain). MITRE ATT&CK T1087.002 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Domain Account Discovery (net user /domain)
+  subtechnique: '002'
+atomic_tests:
+- name: Domain Account Discovery (net user /domain)
+  command: net user /domain
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Domain Account Discovery (net user /domain)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains:\
+    \ '/domain'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Domain Account Discovery (net user /domain)
+demo_output: The request will be processed at a domain controller for domain corp.test

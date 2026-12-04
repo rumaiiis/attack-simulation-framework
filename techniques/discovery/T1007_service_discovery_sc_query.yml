@@ -1,0 +1,32 @@
+id: T1007
+name: Service Discovery (sc query)
+tactic: discovery
+platform: windows
+risk_level: Low
+description: 'Atomic Red Team test: Service Discovery (sc query). MITRE ATT&CK T1007 - Discovery.'
+mitre_attack:
+  tactic: Discovery
+  tactic_id: TA0007
+  technique: Service Discovery (sc query)
+  subtechnique: null
+atomic_tests:
+- name: Service Discovery (sc query)
+  command: sc query type=service state=all
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Service Discovery (sc query)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\sc.exe'\n    CommandLine|contains: 'query'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Service Discovery (sc query)
+demo_output: 'SERVICE_NAME: WinDefend
+
+  STATE: 4  RUNNING
+
+  SERVICE_NAME: MpsSvc
+
+  STATE: 4  RUNNING'

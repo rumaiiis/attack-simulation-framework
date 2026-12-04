@@ -1,0 +1,26 @@
+id: T1489
+name: Service Stop (net stop)
+tactic: impact
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Service Stop (net stop). MITRE ATT&CK T1489 - Impact.'
+mitre_attack:
+  tactic: Impact
+  tactic_id: TA0040
+  technique: Service Stop (net stop)
+  subtechnique: null
+atomic_tests:
+- name: Service Stop (net stop)
+  command: net stop "Windows Event Log"
+  cleanup: net start "Windows Event Log"
+  elevation_required: true
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Service Stop (net stop)\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\net.exe'\n    CommandLine|contains: 'stop'\n\
+    \  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 7036
+    description: Process creation event for Service Stop (net stop)
+demo_output: ERROR (Blocked) - Critical service stop prevented by endpoint protection

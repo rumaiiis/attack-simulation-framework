@@ -1,0 +1,27 @@
+id: T1053.005
+name: Scheduled Task via COM Object
+tactic: advanced_bypass
+platform: windows
+risk_level: High
+description: 'Atomic Red Team test: Scheduled Task via COM Object. MITRE ATT&CK T1053.005 - Advanced Bypass Tests.'
+mitre_attack:
+  tactic: Advanced Bypass Tests
+  tactic_id: TA0004
+  technique: Scheduled Task via COM Object
+  subtechnique: '005'
+atomic_tests:
+- name: Scheduled Task via COM Object
+  command: powershell -ep bypass -c "$svc=New-Object -ComObject Schedule.Service; $svc.Connect(); $folder=$svc.GetFolder('\'); $task=$svc.NewTask(0); $task.RegistrationInfo.Description='Test'; $action=$task.Actions.Create(0);
+    $action.Path='calc.exe'; $folder.RegisterTaskDefinition('COMTask',$task,6,'',$null,3)"
+  cleanup: schtasks /delete /tn "COMTask" /f
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: Scheduled Task via COM Object\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\
+    \ 'Schedule.Service'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for Scheduled Task via COM Object
+demo_output: ERROR (Blocked by MDE) - COM-based scheduled task creation detected

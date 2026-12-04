@@ -1,0 +1,26 @@
+id: T1548.002
+name: UAC Bypass via DiskCleanup Task
+tactic: privilege_escalation
+platform: windows
+risk_level: Medium
+description: 'Atomic Red Team test: UAC Bypass via DiskCleanup Task. MITRE ATT&CK T1548.002 - Privilege Escalation.'
+mitre_attack:
+  tactic: Privilege Escalation
+  tactic_id: TA0004
+  technique: UAC Bypass via DiskCleanup Task
+  subtechnique: '002'
+atomic_tests:
+- name: UAC Bypass via DiskCleanup Task
+  command: set __COMPAT_LAYER=RunAsInvoker && cleanmgr.exe
+  cleanup: null
+  elevation_required: false
+  supported_platforms:
+  - windows
+detection:
+  sigma_rule: "title: UAC Bypass via DiskCleanup Task\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\cleanmgr.exe'\n    CommandLine|contains:\
+    \ '__COMPAT_LAYER'\n  condition: selection\n"
+  expected_logs:
+  - source: Security
+    event_id: 4688
+    description: Process creation event for UAC Bypass via DiskCleanup Task
+demo_output: ERROR (Blocked) - DiskCleanup UAC bypass technique detected
