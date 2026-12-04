@@ -155,6 +155,10 @@ All demo outputs use synthetic data -- RFC 5737 addresses (198.51.100.x), .test 
 make test
 ```
 
+## Author
+
+**Rumais PP** -- Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+
 ## License
 
 MIT
