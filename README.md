@@ -1,5 +1,7 @@
 # Attack Simulation Framework
 
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
 Runs controlled MITRE ATT&CK technique sequences against lab hosts and measures detection coverage. Playbooks define multi-phase attack chains; an agent executes atomic tests while a collector records what fired and what got caught.
 
 Built for purple team exercises where you need a repeatable way to validate that your detections actually trigger.
@@ -154,6 +156,13 @@ All demo outputs use synthetic data -- RFC 5737 addresses (198.51.100.x), .test 
 ```bash
 make test
 ```
+
+## See also
+
+- [detection-as-code](https://github.com/rumaiiis/detection-as-code) -- CI/CD pipeline for Sigma rule testing and SIEM conversion
+- [attack-path-mapper](https://github.com/rumaiiis/attack-path-mapper) -- identity attack path analysis with risk scoring
+- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- ATT&CK coverage mapping and gap analysis
+- [security-toolkit-demo](https://github.com/rumaiiis/security-toolkit-demo) -- integration demos chaining tools into IR pipelines
 
 ## Author
 
