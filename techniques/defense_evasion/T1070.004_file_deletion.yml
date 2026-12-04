@@ -1,0 +1,62 @@
+id: "T1070.004"
+name: "File Deletion"
+tactic: "defense_evasion"
+platform: "windows"
+description: "Delete files used during the attack to remove indicators of compromise from disk"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "Indicator Removal"
+  subtechnique: "File Deletion"
+atomic_tests:
+  - name: "Force Delete with del"
+    command: "del /f C:\\Windows\\Temp\\payload.exe"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "PowerShell Remove-Item for Logs"
+    command: "powershell.exe -Command \"Remove-Item -Path C:\\Windows\\Temp\\*.log -Force -ErrorAction SilentlyContinue\""
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "Delete Prefetch Files"
+    command: "del /f /q C:\\Windows\\Prefetch\\PAYLOAD*.pf"
+    cleanup: null
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Suspicious File Deletion Activity
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection_del:
+        Image|endswith: '\cmd.exe'
+        CommandLine|contains|all:
+          - 'del'
+          - '/f'
+          - '\Temp\'
+      selection_powershell:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains|all:
+          - 'Remove-Item'
+          - '-Force'
+      selection_prefetch:
+        CommandLine|contains|all:
+          - 'del'
+          - 'Prefetch'
+      condition: selection_del or selection_powershell or selection_prefetch
+  expected_logs:
+    - source: "Sysmon"
+      event_id: 23
+      description: "File delete archived"
+    - source: "Sysmon"
+      event_id: 26
+      description: "File delete logged"
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for cmd.exe or powershell.exe with deletion commands"

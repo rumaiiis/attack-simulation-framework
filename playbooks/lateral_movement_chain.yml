@@ -1,0 +1,25 @@
+name: "Lateral Movement Chain"
+description: "Simulate discovery, execution, lateral movement, and defense evasion to model an attacker pivoting through the network"
+author: "Attack Simulation Framework"
+version: "1.0"
+phases:
+  - name: "Internal Discovery"
+    techniques:
+      - "T1082"
+      - "T1087.001"
+      - "T1018"
+    delay_seconds: 10
+  - name: "Command Execution"
+    techniques:
+      - "T1059.001"
+      - "T1059.003"
+    delay_seconds: 10
+  - name: "Lateral Movement"
+    techniques:
+      - "T1021.002"
+    delay_seconds: 15
+  - name: "Defense Evasion"
+    techniques:
+      - "T1070.004"
+      - "T1562.001"
+    delay_seconds: 10

@@ -1,0 +1,43 @@
+id: "T1547.001"
+name: "Registry Run Keys"
+tactic: "persistence"
+platform: "windows"
+description: "Add entries to registry Run keys to execute a payload on user logon"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Boot or Logon Autostart Execution"
+  subtechnique: "Registry Run Keys / Startup Folder"
+atomic_tests:
+  - name: "Add HKCU Run Key"
+    command: "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v SecurityUpdate /t REG_SZ /d \"C:\\Windows\\Temp\\updater.exe\" /f"
+    cleanup: "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v SecurityUpdate /f"
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "Add HKLM Run Key"
+    command: "reg add \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v SecurityUpdate /t REG_SZ /d \"C:\\Windows\\Temp\\updater.exe\" /f"
+    cleanup: "reg delete \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v SecurityUpdate /f"
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Registry Run Key Persistence
+    logsource:
+      category: registry_set
+      product: windows
+    detection:
+      selection:
+        TargetObject|contains:
+          - '\CurrentVersion\Run'
+        Details|contains:
+          - '.exe'
+      condition: selection
+  expected_logs:
+    - source: "Sysmon"
+      event_id: 13
+      description: "Registry value set under Run key"
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for reg.exe adding Run key entry"

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "attack-simulation-framework"
+version = "0.1.0"
+description = "Adversary emulation platform for security validation"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Rumais PP"}]
+dependencies = [
+    "flask>=3.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.0",
+    "mypy>=1.8",
+    "ruff>=0.3.0",
+    "pre-commit>=3.6",
+]
+
+[project.scripts]
+attack-sim-server = "attack_sim.server.app:main"
+attack-sim-agent = "attack_sim.agent.agent:main"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

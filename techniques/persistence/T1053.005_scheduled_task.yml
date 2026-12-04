@@ -1,0 +1,46 @@
+id: "T1053.005"
+name: "Scheduled Task"
+tactic: "persistence"
+platform: "windows"
+description: "Create a scheduled task to maintain persistence or execute commands at a specified time"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Scheduled Task/Job"
+  subtechnique: "Scheduled Task"
+atomic_tests:
+  - name: "Create Scheduled Task via schtasks"
+    command: "schtasks /create /tn \"SystemHealthCheck\" /tr \"C:\\Windows\\Temp\\updater.exe\" /sc daily /st 09:00 /f"
+    cleanup: "schtasks /delete /tn \"SystemHealthCheck\" /f"
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+  - name: "Create Scheduled Task at Logon"
+    command: "schtasks /create /tn \"UserSync\" /tr \"C:\\Windows\\Temp\\sync.exe\" /sc onlogon /ru SYSTEM /f"
+    cleanup: "schtasks /delete /tn \"UserSync\" /f"
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Scheduled Task Creation for Persistence
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains|all:
+          - '/create'
+          - '/tn'
+      condition: selection
+  expected_logs:
+    - source: "Security"
+      event_id: 4698
+      description: "A scheduled task was created"
+    - source: "Microsoft-Windows-TaskScheduler/Operational"
+      event_id: 106
+      description: "Task registered"
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for schtasks.exe"

@@ -1,0 +1,57 @@
+id: "T1562.001"
+name: "Disable or Modify Security Tools"
+tactic: "defense_evasion"
+platform: "windows"
+description: "Disable security services and endpoint protection to avoid detection during the attack"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "Impair Defenses"
+  subtechnique: "Disable or Modify Tools"
+atomic_tests:
+  - name: "Stop Windows Defender Service"
+    command: "sc stop WinDefend"
+    cleanup: "sc start WinDefend"
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+  - name: "Disable Defender Real-Time Monitoring"
+    command: "powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $true\""
+    cleanup: "powershell.exe -Command \"Set-MpPreference -DisableRealtimeMonitoring $false\""
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+  - name: "Stop Windows Event Log Service"
+    command: "sc stop EventLog"
+    cleanup: "sc start EventLog"
+    elevation_required: true
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Security Tool Tampering Detected
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection_sc_stop:
+        Image|endswith: '\sc.exe'
+        CommandLine|contains|all:
+          - 'stop'
+        CommandLine|contains:
+          - 'WinDefend'
+          - 'EventLog'
+      selection_defender:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains: 'DisableRealtimeMonitoring'
+      condition: selection_sc_stop or selection_defender
+  expected_logs:
+    - source: "System"
+      event_id: 7036
+      description: "Service entered the stopped state"
+    - source: "Microsoft-Windows-Windows Defender/Operational"
+      event_id: 5001
+      description: "Real-time protection was disabled"
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for sc.exe or powershell.exe modifying security tools"

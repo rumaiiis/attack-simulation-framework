@@ -1,0 +1,21 @@
+name: "Initial Foothold"
+description: "Simulate initial compromise chain from discovery through persistence"
+author: "Attack Simulation Framework"
+version: "1.0"
+phases:
+  - name: "Reconnaissance"
+    techniques:
+      - "T1087.001"
+      - "T1082"
+      - "T1018"
+    delay_seconds: 10
+  - name: "Credential Harvesting"
+    techniques:
+      - "T1003.001"
+      - "T1558.003"
+    delay_seconds: 15
+  - name: "Establish Persistence"
+    techniques:
+      - "T1547.001"
+      - "T1053.005"
+    delay_seconds: 10

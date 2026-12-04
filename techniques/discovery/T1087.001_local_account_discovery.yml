@@ -1,0 +1,39 @@
+id: "T1087.001"
+name: "Local Account Discovery"
+tactic: "discovery"
+platform: "windows"
+description: "Enumerate local user accounts on the system"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Account Discovery"
+  subtechnique: "Local Account"
+atomic_tests:
+  - name: "Net User Enumeration"
+    command: "net user"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "PowerShell Get-LocalUser"
+    command: "powershell.exe -Command Get-LocalUser"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Local Account Enumeration
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection:
+        CommandLine|contains:
+          - 'net user'
+          - 'Get-LocalUser'
+      condition: selection
+  expected_logs:
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation with net.exe"

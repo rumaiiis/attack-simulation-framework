@@ -1,0 +1,53 @@
+id: "T1018"
+name: "Remote System Discovery"
+tactic: "discovery"
+platform: "windows"
+description: "Discover remote systems on the network via built-in commands and ICMP sweeps"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Remote System Discovery"
+  subtechnique: null
+atomic_tests:
+  - name: "Net View Domain Enumeration"
+    command: "net view /domain"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "Domain Controller Enumeration"
+    command: "nltest /dclist:yourhost.test"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "ICMP Ping Sweep"
+    command: "for /L %i in (1,1,254) do @ping -n 1 -w 100 192.0.2.%i | find \"Reply\""
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Remote System Discovery Activity
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection_netview:
+        Image|endswith: '\net.exe'
+        CommandLine|contains: 'view'
+      selection_nltest:
+        Image|endswith: '\nltest.exe'
+        CommandLine|contains: '/dclist'
+      selection_ping_sweep:
+        Image|endswith: '\ping.exe'
+        CommandLine|contains: '192.0.2.'
+      condition: selection_netview or selection_nltest or selection_ping_sweep
+  expected_logs:
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for net.exe, nltest.exe, or ping.exe"
+    - source: "Sysmon"
+      event_id: 1
+      description: "Process creation with network discovery command lines"

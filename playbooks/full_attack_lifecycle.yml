@@ -1,0 +1,35 @@
+name: "Full Attack Lifecycle"
+description: "End-to-end attack simulation covering reconnaissance, execution, credential access, lateral movement, persistence, and defense evasion"
+author: "Attack Simulation Framework"
+version: "1.0"
+phases:
+  - name: "Reconnaissance"
+    techniques:
+      - "T1087.001"
+      - "T1082"
+      - "T1018"
+    delay_seconds: 10
+  - name: "Execution"
+    techniques:
+      - "T1059.001"
+      - "T1059.003"
+    delay_seconds: 10
+  - name: "Credential Access"
+    techniques:
+      - "T1003.001"
+      - "T1558.003"
+    delay_seconds: 15
+  - name: "Lateral Movement"
+    techniques:
+      - "T1021.002"
+    delay_seconds: 15
+  - name: "Persistence"
+    techniques:
+      - "T1547.001"
+      - "T1053.005"
+    delay_seconds: 10
+  - name: "Defense Evasion"
+    techniques:
+      - "T1562.001"
+      - "T1070.004"
+    delay_seconds: 10

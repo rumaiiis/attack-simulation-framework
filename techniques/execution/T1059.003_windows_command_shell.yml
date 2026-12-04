@@ -1,0 +1,44 @@
+id: "T1059.003"
+name: "Windows Command Shell"
+tactic: "execution"
+platform: "windows"
+description: "Execute commands through the Windows command shell (cmd.exe) for reconnaissance and task execution"
+mitre_attack:
+  tactic: "Execution"
+  tactic_id: "TA0002"
+  technique: "Command and Scripting Interpreter"
+  subtechnique: "Windows Command Shell"
+atomic_tests:
+  - name: "Cmd Whoami Execution"
+    command: "cmd.exe /c whoami"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+  - name: "Batch File Execution"
+    command: "cmd.exe /c C:\\Windows\\Temp\\recon.bat"
+    cleanup: "del /f C:\\Windows\\Temp\\recon.bat"
+    elevation_required: false
+    supported_platforms:
+      - "windows"
+detection:
+  sigma_rule: |
+    title: Windows Command Shell Execution
+    logsource:
+      category: process_creation
+      product: windows
+    detection:
+      selection_whoami:
+        ParentImage|endswith: '\cmd.exe'
+        Image|endswith: '\whoami.exe'
+      selection_batch:
+        Image|endswith: '\cmd.exe'
+        CommandLine|contains: '.bat'
+      condition: selection_whoami or selection_batch
+  expected_logs:
+    - source: "Security"
+      event_id: 4688
+      description: "Process creation for cmd.exe with child process or batch file"
+    - source: "Sysmon"
+      event_id: 1
+      description: "Process creation with full command line captured"
