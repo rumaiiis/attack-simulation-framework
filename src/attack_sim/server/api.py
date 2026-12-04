@@ -19,6 +19,7 @@ from attack_sim.server.results import ResultsAnalyzer
 from attack_sim.server.reporter import ReportGenerator
 from attack_sim.server.compare import ReportComparator
 from attack_sim.server.success_tracker import SuccessTracker
+from attack_sim.server.agent_groups import GroupManager
 from attack_sim.server.scheduler import (
     CampaignScheduler,
     ScheduleFrequency,
@@ -319,3 +320,49 @@ def delete_schedule(schedule_id: str) -> tuple[Any, int]:
     if not ok:
         return jsonify({"error": "Schedule not found"}), 404
     return jsonify({"status": "deleted"}), 200
+
+
+def _get_group_manager() -> GroupManager:
+    if "GROUP_MANAGER" not in current_app.config:
+        current_app.config["GROUP_MANAGER"] = GroupManager()
+    return current_app.config["GROUP_MANAGER"]
+
+
+@api_bp.route("/api/groups", methods=["GET"])
+def list_groups() -> tuple[Any, int]:
+    gm = _get_group_manager()
+    return jsonify([g.to_dict() for g in gm.list_groups()]), 200
+
+
+@api_bp.route("/api/groups", methods=["POST"])
+def create_group() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    gm = _get_group_manager()
+    group = gm.create_group(
+        name=data.get("name", ""),
+        tags=data.get("tags", []),
+        technique_filter=data.get("technique_filter"),
+        description=data.get("description", ""),
+    )
+    return jsonify(group.to_dict()), 201
+
+
+@api_bp.route("/api/groups/<group_name>/agents", methods=["GET"])
+def group_agents(group_name: str) -> tuple[Any, int]:
+    gm = _get_group_manager()
+    agents = gm.resolve_agents(
+        group_name, _get_agent_manager().list_active_agents()
+    )
+    return jsonify([a.to_dict() for a in agents]), 200
+
+
+@api_bp.route("/api/groups/plan", methods=["POST"])
+def targeting_plan() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    groups = data.get("groups", [])
+    lib = _get_technique_lib()
+    all_tech_ids = [t.technique_id for t in lib.list_techniques()]
+    all_agents = _get_agent_manager().list_active_agents()
+    gm = _get_group_manager()
+    plan = gm.build_targeting_plan(groups, all_agents, all_tech_ids)
+    return jsonify(plan), 200
