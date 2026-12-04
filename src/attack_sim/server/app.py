@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import os
 import random
-import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -14,8 +13,6 @@ from flask import Flask
 from attack_sim.common.models import (
     AgentInfo,
     AgentStatus,
-    Campaign,
-    CampaignStatus,
     ExecutionResult,
     Playbook,
     PlaybookPhase,

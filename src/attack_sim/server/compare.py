@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import html
-from collections import defaultdict
 from typing import Any
 
 from attack_sim.common.models import Campaign, TechniqueResult

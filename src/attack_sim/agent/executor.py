@@ -8,7 +8,6 @@ import platform
 import random
 import subprocess
 import time
-from datetime import datetime, timezone
 
 from attack_sim.common.models import (
     AtomicTest,

@@ -2,8 +2,8 @@
 
 import pytest
 
-from attack_sim.common.models import AtomicTest, Technique, TechniqueResult
 from attack_sim.agent.executor import TechniqueExecutor
+from attack_sim.common.models import AtomicTest, Technique, TechniqueResult
 
 
 @pytest.fixture()

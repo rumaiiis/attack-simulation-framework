@@ -1,9 +1,9 @@
 """Tests for attack_sim.common.attack_mapping."""
 
 from attack_sim.common.attack_mapping import (
-    TACTICS,
     TACTIC_ORDER,
     TACTIC_SHORT,
+    TACTICS,
     tactic_id_from_name,
     tactic_name,
     technique_tactic,

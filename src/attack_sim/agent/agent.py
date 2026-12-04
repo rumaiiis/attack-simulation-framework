@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import logging
 import signal
-import sys
 import threading
 import time
-from datetime import datetime, timezone
 from typing import Any
 
+from attack_sim.agent.cleanup import CleanupManager
+from attack_sim.agent.collector import SystemCollector
+from attack_sim.agent.executor import TechniqueExecutor
+from attack_sim.agent.transport import ServerTransport
+from attack_sim.common.attack_mapping import tactic_name
 from attack_sim.common.models import (
     AgentStatus,
     AtomicTest,
@@ -19,11 +22,6 @@ from attack_sim.common.models import (
     Technique,
     TechniqueResult,
 )
-from attack_sim.common.attack_mapping import TACTICS, technique_tactic, tactic_name
-from attack_sim.agent.cleanup import CleanupManager
-from attack_sim.agent.collector import SystemCollector
-from attack_sim.agent.executor import TechniqueExecutor
-from attack_sim.agent.transport import ServerTransport
 
 logger = logging.getLogger(__name__)
 

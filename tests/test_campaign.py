@@ -10,10 +10,10 @@ from attack_sim.common.models import (
     PlaybookPhase,
     TechniqueResult,
 )
+from attack_sim.server.agent_manager import AgentManager
 from attack_sim.server.campaign import CampaignEngine
 from attack_sim.server.models import ServerDB
 from attack_sim.server.technique_library import TechniqueLibrary
-from attack_sim.server.agent_manager import AgentManager
 
 
 @pytest.fixture()

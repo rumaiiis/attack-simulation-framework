@@ -2,8 +2,6 @@
 
 from datetime import datetime, timedelta, timezone
 
-import pytest
-
 from attack_sim.common.models import (
     AgentInfo,
     AgentStatus,

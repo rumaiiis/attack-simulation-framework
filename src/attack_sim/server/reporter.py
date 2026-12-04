@@ -87,11 +87,13 @@ h2{{color:{self.TEXT};font-size:1.2rem;margin:2rem 0 1rem;border-bottom:1px soli
 .card{{background:{self.BG_CARD};border:1px solid {self.BORDER};border-radius:8px;padding:1rem;text-align:center}}
 .card .value{{font-size:1.8rem;font-weight:700;color:{self.GREEN}}}
 .card .label{{font-size:.75rem;color:{self.TEXT_DIM};margin-top:.25rem}}
-.chart-container{{background:{self.BG_CARD};border:1px solid {self.BORDER};border-radius:8px;padding:1.5rem;margin-bottom:2rem;overflow-x:auto}}
+.chart-container{{background:{self.BG_CARD};border:1px solid {self.BORDER};
+border-radius:8px;padding:1.5rem;margin-bottom:2rem;overflow-x:auto}}
 table{{width:100%;border-collapse:collapse;font-size:.85rem}}
 th{{text-align:left;padding:.5rem;border-bottom:1px solid {self.BORDER};color:{self.TEXT_DIM}}}
 td{{padding:.5rem;border-bottom:1px solid {self.BORDER}}}
-.footer{{color:{self.TEXT_DIM};font-size:.75rem;margin-top:3rem;text-align:center;border-top:1px solid {self.BORDER};padding-top:1rem}}
+.footer{{color:{self.TEXT_DIM};font-size:.75rem;margin-top:3rem;
+text-align:center;border-top:1px solid {self.BORDER};padding-top:1rem}}
 </style>
 </head>
 <body>
@@ -104,12 +106,18 @@ Duration: {summary['duration_seconds']}s
 </div>
 
 <div class="cards">
-<div class="card"><div class="value">{summary['total_results']}</div><div class="label">Total Tests</div></div>
-<div class="card"><div class="value" style="color:{self.GREEN}">{summary['success']}</div><div class="label">Successful</div></div>
-<div class="card"><div class="value" style="color:{self.ORANGE}">{summary['blocked']}</div><div class="label">Blocked</div></div>
-<div class="card"><div class="value" style="color:{self.RED}">{summary['error']}</div><div class="label">Errors</div></div>
-<div class="card"><div class="value">{summary['success_rate']}%</div><div class="label">Success Rate</div></div>
-<div class="card"><div class="value" style="color:{self.BLUE}">{summary['detection_rate']}%</div><div class="label">Detection Rate</div></div>
+<div class="card"><div class="value">{summary['total_results']}</div>
+<div class="label">Total Tests</div></div>
+<div class="card"><div class="value" style="color:{self.GREEN}">
+{summary['success']}</div><div class="label">Successful</div></div>
+<div class="card"><div class="value" style="color:{self.ORANGE}">
+{summary['blocked']}</div><div class="label">Blocked</div></div>
+<div class="card"><div class="value" style="color:{self.RED}">
+{summary['error']}</div><div class="label">Errors</div></div>
+<div class="card"><div class="value">
+{summary['success_rate']}%</div><div class="label">Success Rate</div></div>
+<div class="card"><div class="value" style="color:{self.BLUE}">
+{summary['detection_rate']}%</div><div class="label">Detection Rate</div></div>
 </div>
 
 <h2>Campaign Timeline</h2>
@@ -134,14 +142,17 @@ Duration: {summary['duration_seconds']}s
 
 <div class="footer">
 Attack Simulation Framework -- Campaign Report --
-Generated for campaign {_esc(campaign.campaign_id)}
+campaign {_esc(campaign.campaign_id)}
 </div>
 </body>
 </html>"""
 
     def _gantt_chart(self, timeline: list[dict[str, Any]], summary: dict[str, Any]) -> str:
         if not timeline:
-            return '<svg width="600" height="60"><text x="300" y="30" text-anchor="middle" fill="#888">No timeline data</text></svg>'
+            return (
+                '<svg width="600" height="60"><text x="300" y="30" '
+                'text-anchor="middle" fill="#888">No timeline data</text></svg>'
+            )
 
         bar_h = 28
         pad = 40
@@ -197,7 +208,10 @@ Generated for campaign {_esc(campaign.campaign_id)}
     def _heatmap_chart(self, by_tactic: dict[str, Any]) -> str:
         tactics = [t for t in TACTIC_ORDER if t in by_tactic]
         if not tactics:
-            return '<svg width="600" height="60"><text x="300" y="30" text-anchor="middle" fill="#888">No tactic data</text></svg>'
+            return (
+                '<svg width="600" height="60"><text x="300" y="30" '
+                'text-anchor="middle" fill="#888">No tactic data</text></svg>'
+            )
 
         col_w = 80
         row_h = 60
@@ -250,7 +264,10 @@ Generated for campaign {_esc(campaign.campaign_id)}
     def _results_bar_chart(self, by_tactic: dict[str, Any]) -> str:
         tactics = [t for t in TACTIC_ORDER if t in by_tactic]
         if not tactics:
-            return '<svg width="600" height="60"><text x="300" y="30" text-anchor="middle" fill="#888">No results data</text></svg>'
+            return (
+                '<svg width="600" height="60"><text x="300" y="30" '
+                'text-anchor="middle" fill="#888">No results data</text></svg>'
+            )
 
         bar_w = 50
         gap = 20
@@ -319,7 +336,7 @@ Generated for campaign {_esc(campaign.campaign_id)}
 
         cx, cy, r = 150, 150, 100
         inner_r = 60
-        svg = f'<svg width="300" height="320" xmlns="http://www.w3.org/2000/svg">'
+        svg = '<svg width="300" height="320" xmlns="http://www.w3.org/2000/svg">'
 
         if total == 0:
             svg += (

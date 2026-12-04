@@ -9,21 +9,19 @@ from flask import Blueprint, current_app, jsonify, request, send_file
 
 from attack_sim.common.models import (
     AgentInfo,
-    Campaign,
-    CampaignStatus,
     ExecutionResult,
     Playbook,
     PlaybookPhase,
 )
-from attack_sim.server.results import ResultsAnalyzer
-from attack_sim.server.reporter import ReportGenerator
-from attack_sim.server.compare import ReportComparator
-from attack_sim.server.success_tracker import SuccessTracker
 from attack_sim.server.agent_groups import GroupManager
+from attack_sim.server.compare import ReportComparator
+from attack_sim.server.reporter import ReportGenerator
+from attack_sim.server.results import ResultsAnalyzer
 from attack_sim.server.scheduler import (
     CampaignScheduler,
     ScheduleFrequency,
 )
+from attack_sim.server.success_tracker import SuccessTracker
 
 api_bp = Blueprint("api", __name__)
 

@@ -1,6 +1,5 @@
 """Tests for attack_sim.server.agent_manager."""
 
-from datetime import datetime, timedelta, timezone
 
 import pytest
 
