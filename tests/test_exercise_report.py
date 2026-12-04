@@ -8,7 +8,6 @@ import tempfile
 from attack_sim.server.exercise_report import (
     EngagementMeta,
     ExerciseReportGenerator,
-    TestCaseResult,
     generate_demo_cases,
     generate_demo_report,
 )
