@@ -17,6 +17,12 @@ from attack_sim.common.models import (
 )
 from attack_sim.server.results import ResultsAnalyzer
 from attack_sim.server.reporter import ReportGenerator
+from attack_sim.server.compare import ReportComparator
+from attack_sim.server.success_tracker import SuccessTracker
+from attack_sim.server.scheduler import (
+    CampaignScheduler,
+    ScheduleFrequency,
+)
 
 api_bp = Blueprint("api", __name__)
 
@@ -172,3 +178,144 @@ def campaign_report(campaign_id: str) -> Any:
             return send_file(tmp.name, mimetype="text/html")
 
     return jsonify(report_data), 200
+
+
+@api_bp.route("/api/campaigns/compare", methods=["GET"])
+def compare_campaigns() -> Any:
+    baseline_id = request.args.get("baseline")
+    current_id = request.args.get("current")
+    if not baseline_id or not current_id:
+        return jsonify({"error": "baseline and current query params required"}), 400
+
+    engine = _get_campaign_engine()
+    baseline = engine.get_status(baseline_id)
+    current = engine.get_status(current_id)
+    if baseline is None or current is None:
+        return jsonify({"error": "Campaign not found"}), 404
+
+    comparator = ReportComparator()
+    comparison = comparator.compare(baseline, current)
+
+    fmt = request.args.get("format", "json")
+    if fmt == "html":
+        with tempfile.NamedTemporaryFile(suffix=".html", delete=False) as tmp:
+            comparator.generate_comparison_html(comparison, tmp.name)
+            return send_file(tmp.name, mimetype="text/html")
+
+    return jsonify(comparison), 200
+
+
+@api_bp.route("/api/stats/techniques", methods=["GET"])
+def technique_success_rates() -> tuple[Any, int]:
+    engine = _get_campaign_engine()
+    tracker = SuccessTracker()
+    for cid in engine._campaigns:
+        c = engine.get_status(cid)
+        if c:
+            tracker.add_campaign(c)
+
+    stats = tracker.technique_stats()
+    output = {}
+    for tid, s in stats.items():
+        output[tid] = {
+            "technique_name": s.technique_name,
+            "total_runs": s.total_runs,
+            "success_rate": round(s.success_rate, 1),
+            "block_rate": round(s.block_rate, 1),
+            "detection_rate": round(s.detection_rate, 1),
+            "campaigns": s.campaigns,
+        }
+    return jsonify(output), 200
+
+
+@api_bp.route("/api/stats/trend", methods=["GET"])
+def campaign_trend() -> tuple[Any, int]:
+    engine = _get_campaign_engine()
+    tracker = SuccessTracker()
+    for cid in engine._campaigns:
+        c = engine.get_status(cid)
+        if c:
+            tracker.add_campaign(c)
+    return jsonify(tracker.trend_data()), 200
+
+
+@api_bp.route("/api/stats/least-detected", methods=["GET"])
+def least_detected() -> tuple[Any, int]:
+    engine = _get_campaign_engine()
+    tracker = SuccessTracker()
+    for cid in engine._campaigns:
+        c = engine.get_status(cid)
+        if c:
+            tracker.add_campaign(c)
+
+    top_n = int(request.args.get("n", 10))
+    stats = tracker.least_detected(top_n)
+    output = [{
+        "technique_id": s.technique_id,
+        "technique_name": s.technique_name,
+        "detection_rate": round(s.detection_rate, 1),
+        "total_runs": s.total_runs,
+    } for s in stats]
+    return jsonify(output), 200
+
+
+def _get_scheduler() -> CampaignScheduler:
+    if "SCHEDULER" not in current_app.config:
+        current_app.config["SCHEDULER"] = CampaignScheduler()
+    return current_app.config["SCHEDULER"]
+
+
+@api_bp.route("/api/schedules", methods=["POST"])
+def create_schedule() -> tuple[Any, int]:
+    data = request.get_json(silent=True) or {}
+    freq = ScheduleFrequency(data.get("frequency", "once"))
+    schedule = _get_scheduler().create_schedule(
+        playbook_name=data.get("playbook_name", ""),
+        target_agents=data.get("target_agents"),
+        agent_tags=data.get("agent_tags"),
+        frequency=freq,
+        max_runs=data.get("max_runs"),
+        description=data.get("description", ""),
+    )
+    return jsonify(schedule.to_dict()), 201
+
+
+@api_bp.route("/api/schedules", methods=["GET"])
+def list_schedules() -> tuple[Any, int]:
+    active_only = request.args.get("active", "false").lower() == "true"
+    schedules = _get_scheduler().list_schedules(active_only=active_only)
+    return jsonify([s.to_dict() for s in schedules]), 200
+
+
+@api_bp.route("/api/schedules/<schedule_id>", methods=["GET"])
+def get_schedule(schedule_id: str) -> tuple[Any, int]:
+    schedule = _get_scheduler().get_schedule(schedule_id)
+    if schedule is None:
+        return jsonify({"error": "Schedule not found"}), 404
+    return jsonify(schedule.to_dict()), 200
+
+
+@api_bp.route("/api/schedules/<schedule_id>/pause", methods=["POST"])
+def pause_schedule(schedule_id: str) -> tuple[Any, int]:
+    ok = _get_scheduler().pause_schedule(schedule_id)
+    if not ok:
+        return jsonify({"error": "Cannot pause schedule"}), 400
+    schedule = _get_scheduler().get_schedule(schedule_id)
+    return jsonify(schedule.to_dict()), 200
+
+
+@api_bp.route("/api/schedules/<schedule_id>/resume", methods=["POST"])
+def resume_schedule(schedule_id: str) -> tuple[Any, int]:
+    ok = _get_scheduler().resume_schedule(schedule_id)
+    if not ok:
+        return jsonify({"error": "Cannot resume schedule"}), 400
+    schedule = _get_scheduler().get_schedule(schedule_id)
+    return jsonify(schedule.to_dict()), 200
+
+
+@api_bp.route("/api/schedules/<schedule_id>", methods=["DELETE"])
+def delete_schedule(schedule_id: str) -> tuple[Any, int]:
+    ok = _get_scheduler().delete_schedule(schedule_id)
+    if not ok:
+        return jsonify({"error": "Schedule not found"}), 404
+    return jsonify({"status": "deleted"}), 200
