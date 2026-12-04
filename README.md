@@ -112,6 +112,14 @@ curl -X POST http://192.0.2.10:8443/api/campaigns \
 curl http://192.0.2.10:8443/api/campaigns/<id>/report?format=html -o report.html
 ```
 
+
+## Docker
+
+```bash
+docker build -t rumaiiis/attack-simulation-framework .
+docker run --rm -p 8443:8443 rumaiiis/attack-simulation-framework
+```
+
 ## Sample output
 
 ```text
