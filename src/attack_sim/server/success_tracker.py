@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from attack_sim.common.attack_mapping import tactic_name, technique_tactic
@@ -100,7 +101,9 @@ class SuccessTracker:
 
     def trend_data(self) -> list[dict[str, Any]]:
         entries = []
-        for campaign in sorted(self._campaigns, key=lambda c: c.started_at or c.completed_at or c.started_at):
+        def _sort_key(c):  # type: ignore[no-untyped-def]
+            return c.started_at or c.completed_at or datetime.min
+        for campaign in sorted(self._campaigns, key=_sort_key):
             total = len(campaign.results)
             if total == 0:
                 continue
