@@ -46,3 +46,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for systeminfo.exe, hostname.exe, or ipconfig.exe"
+risk_level: "Low"

@@ -55,3 +55,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for sc.exe or powershell.exe modifying security tools"
+risk_level: "Medium"

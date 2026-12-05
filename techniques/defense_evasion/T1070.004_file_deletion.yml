@@ -60,3 +60,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for cmd.exe or powershell.exe with deletion commands"
+risk_level: "Medium"

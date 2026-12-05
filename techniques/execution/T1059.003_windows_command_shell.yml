@@ -42,3 +42,4 @@ detection:
     - source: "Sysmon"
       event_id: 1
       description: "Process creation with full command line captured"
+risk_level: "Medium"

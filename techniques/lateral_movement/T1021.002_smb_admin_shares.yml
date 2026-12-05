@@ -49,3 +49,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for net.exe with share mapping arguments"
+risk_level: "High"

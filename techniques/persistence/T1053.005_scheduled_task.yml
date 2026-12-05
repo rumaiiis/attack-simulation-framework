@@ -44,3 +44,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for schtasks.exe"
+risk_level: "Medium"

@@ -43,3 +43,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for setspn.exe or powershell.exe"
+risk_level: "High"

@@ -46,3 +46,4 @@ detection:
     - source: "Sysmon"
       event_id: 11
       description: "File creation of .dmp file in Temp directory"
+risk_level: "High"

@@ -41,3 +41,4 @@ detection:
     - source: "Security"
       event_id: 4688
       description: "Process creation for reg.exe adding Run key entry"
+risk_level: "Medium"

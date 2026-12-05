@@ -51,3 +51,4 @@ detection:
     - source: "Sysmon"
       event_id: 1
       description: "Process creation with network discovery command lines"
+risk_level: "Low"
