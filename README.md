@@ -5,6 +5,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 [![Docs](https://img.shields.io/badge/docs-mkdocs-blue?style=flat-square)](https://rumaiiis.github.io/attack-simulation-framework)
 [![Docker](https://img.shields.io/badge/docker-ready-blue?style=flat-square)](https://hub.docker.com/r/rumaiiis/attack-simulation-framework)
+[![CodeQL](https://github.com/rumaiiis/attack-simulation-framework/actions/workflows/codeql.yml/badge.svg)](https://github.com/rumaiiis/attack-simulation-framework/actions/workflows/codeql.yml)
 
 Open-source adversary simulation platform for purple team exercises. Run controlled MITRE ATT&CK technique sequences against lab endpoints, measure detection coverage across EDR and SIEM layers, and generate professional exercise reports -- all from a single framework.
 
