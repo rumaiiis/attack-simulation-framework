@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="430" viewBox="0 0 820 430">
+  <rect width="820" height="430" rx="8" ry="8" fill="#0a0a0a" />
+  <rect width="820" height="32" rx="8" ry="8" fill="#1a1a1a" />
+  <rect y="24" width="820" height="8" fill="#1a1a1a" />
+  <circle cx="16" cy="16" r="6" fill="#ff5f56" />
+  <circle cx="36" cy="16" r="6" fill="#ffbd2e" />
+  <circle cx="56" cy="16" r="6" fill="#27c93f" />
+  <text x="410" y="20" font-family="Menlo, Monaco, Consolas, monospace" font-size="12" fill="#666666" text-anchor="middle">Terminal</text>
+  <text x="20" y="70" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">$ attack-sim-server --demo --port 8443</text>
+  <text x="20" y="90" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">[*] Attack Simulation Framework v1.0</text>
+  <text x="20" y="110" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">[*] Loaded 191 techniques across 13 tactics (Windows + Linux)</text>
+  <text x="20" y="130" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">[*] Loaded 4 playbooks</text>
+  <text x="20" y="150" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#666666">[*] Demo mode: synthetic agents and execution</text>
+  <text x="20" y="190" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ccff">Phase 1: Reconnaissance</text>
+  <text x="20" y="210" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">  T1087.001 Local Account Discovery    agent-ws01   [SUCCESS]  detected</text>
+  <text x="20" y="230" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">  T1082    System Info Discovery        agent-ws01   [SUCCESS]  detected</text>
+  <text x="20" y="250" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#ff4444">  T1018    Remote System Discovery      agent-ws01   [SUCCESS]  missed</text>
+  <text x="20" y="290" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ccff">Phase 2: Credential Access</text>
+  <text x="20" y="310" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#ffcc00">  T1003.001 LSASS Memory Dump          agent-ws01   [BLOCKED]  detected</text>
+  <text x="20" y="330" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#ff4444">  T1558.003 Kerberoasting              agent-dc01   [SUCCESS]  missed</text>
+  <text x="20" y="370" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#cccccc">Campaign complete: 5 techniques | 4 success, 1 blocked</text>
+  <text x="20" y="390" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#00ff88">Detection coverage: 60.0% (3/5 detected)</text>
+  <text x="20" y="410" font-family="Menlo, Monaco, Consolas, monospace" font-size="13" fill="#ff4444">Detection gaps: T1018, T1558.003</text>
+</svg>

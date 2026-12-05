@@ -8,6 +8,10 @@
 
 Open-source adversary simulation platform for purple team exercises. Run controlled MITRE ATT&CK technique sequences against lab endpoints, measure detection coverage across EDR and SIEM layers, and generate professional exercise reports -- all from a single framework.
 
+<p align="center">
+  <img src="assets/demo.svg" alt="Demo" width="800" />
+</p>
+
 ## Why this exists
 
 Purple team exercises need a repeatable, structured way to execute ATT&CK techniques, track what got blocked vs. detected vs. missed, and produce reports that stakeholders can act on. This framework handles the full workflow: define an attack chain in a playbook, deploy agents to lab hosts, execute techniques, collect detection outcomes, and generate a report with scorecards, charts, and per-technique operator logs.
