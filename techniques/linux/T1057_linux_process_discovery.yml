@@ -1,0 +1,45 @@
+id: "T1057"
+name: "Linux Process Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Enumerate running processes to identify security tools and services"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Process Discovery"
+  subtechnique: null
+atomic_tests:
+  - name: "List All Processes"
+    command: "ps aux"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Process Tree"
+    command: "ps auxf"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Top Processes"
+    command: "top -bn1 | head -20"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Process Discovery
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/ps'
+        CommandLine|contains: 'aux'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Process execution of ps with aux flags"
+risk_level: "Low"

@@ -1,0 +1,38 @@
+id: "T1053.003_persist"
+name: "Linux Cron Persistence"
+tactic: "persistence"
+platform: "linux"
+description: "Create persistent cron job for recurring execution"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Scheduled Task/Job"
+  subtechnique: "Cron"
+atomic_tests:
+  - name: "User Crontab Persistence"
+    command: "(crontab -l 2>/dev/null; echo '@reboot /tmp/implant.sh') | crontab -"
+    cleanup: "crontab -l | grep -v implant.sh | crontab -"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "System Cron Persistence"
+    command: "echo '*/10 * * * * root /tmp/beacon.sh' > /etc/cron.d/system-update"
+    cleanup: "rm -f /etc/cron.d/system-update"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Cron Job Persistence
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/crontab'
+      condition: selection
+  expected_logs:
+    - source: "syslog"
+      event_id: null
+      description: "Cron job registration"
+risk_level: "Medium"

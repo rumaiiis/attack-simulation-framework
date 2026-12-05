@@ -1,0 +1,38 @@
+id: "T1003.008"
+name: "Linux /etc/shadow Access"
+tactic: "credential_access"
+platform: "linux"
+description: "Access /etc/shadow to obtain password hashes for offline cracking"
+mitre_attack:
+  tactic: "Credential Access"
+  tactic_id: "TA0006"
+  technique: "OS Credential Dumping"
+  subtechnique: "/etc/passwd and /etc/shadow"
+atomic_tests:
+  - name: "Read Shadow File"
+    command: "cat /etc/shadow"
+    cleanup: null
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+  - name: "Extract Password Hashes"
+    command: "awk -F: '$2 != \"*\" && $2 != \"!\" {print $1\":\"$2}' /etc/shadow"
+    cleanup: null
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Shadow File Access
+    logsource:
+      product: linux
+      category: file_access
+    detection:
+      selection:
+        TargetFilename: '/etc/shadow'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File read access to /etc/shadow"
+risk_level: "High"

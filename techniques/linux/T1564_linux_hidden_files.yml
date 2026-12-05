@@ -1,0 +1,38 @@
+id: "T1564.001"
+name: "Linux Hidden Files and Directories"
+tactic: "defense_evasion"
+platform: "linux"
+description: "Create hidden files or directories to conceal malicious artifacts"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "Hide Artifacts"
+  subtechnique: "Hidden Files and Directories"
+atomic_tests:
+  - name: "Create Hidden Directory"
+    command: "mkdir -p /tmp/.hidden_dir && cp /tmp/implant.sh /tmp/.hidden_dir/"
+    cleanup: "rm -rf /tmp/.hidden_dir"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Create Hidden File"
+    command: "cp /tmp/beacon.sh /tmp/.system_cache"
+    cleanup: "rm -f /tmp/.system_cache"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Hidden File or Directory Creation
+    logsource:
+      category: file_change
+      product: linux
+    detection:
+      selection:
+        TargetFilename|contains: '/.'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File or directory creation with dot prefix"
+risk_level: "Low"

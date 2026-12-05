@@ -1,0 +1,40 @@
+id: "T1049"
+name: "Linux System Network Connections Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "List active network connections and listening ports"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "System Network Connections Discovery"
+  subtechnique: null
+atomic_tests:
+  - name: "Active Connections via ss"
+    command: "ss -tunapl"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Active Connections via netstat"
+    command: "netstat -tunapl"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Network Connection Discovery
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith:
+          - '/ss'
+          - '/netstat'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Process execution of ss or netstat"
+risk_level: "Low"

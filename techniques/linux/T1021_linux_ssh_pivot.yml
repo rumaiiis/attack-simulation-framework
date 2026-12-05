@@ -1,0 +1,44 @@
+id: "T1021.004"
+name: "Linux SSH Lateral Movement"
+tactic: "lateral_movement"
+platform: "linux"
+description: "Use SSH for lateral movement between Linux hosts"
+mitre_attack:
+  tactic: "Lateral Movement"
+  tactic_id: "TA0008"
+  technique: "Remote Services"
+  subtechnique: "SSH"
+atomic_tests:
+  - name: "SSH Password Login"
+    command: "ssh user@192.0.2.20 'hostname && id'"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "SSH Key-Based Login"
+    command: "ssh -i /tmp/stolen_key user@192.0.2.30 'whoami'"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "SSH Port Forwarding Pivot"
+    command: "ssh -L 8080:192.0.2.40:80 user@192.0.2.20 -N"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: SSH Lateral Movement
+    logsource:
+      product: linux
+      service: auth
+    detection:
+      selection:
+        message|contains: 'Accepted'
+      condition: selection
+  expected_logs:
+    - source: "auth.log"
+      event_id: null
+      description: "SSH authentication events"
+risk_level: "Medium"

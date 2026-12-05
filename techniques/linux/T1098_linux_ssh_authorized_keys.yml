@@ -1,0 +1,32 @@
+id: "T1098.004"
+name: "Linux SSH Authorized Keys Persistence"
+tactic: "persistence"
+platform: "linux"
+description: "Add attacker SSH public key to authorized_keys for persistent access"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Account Manipulation"
+  subtechnique: "SSH Authorized Keys"
+atomic_tests:
+  - name: "Add SSH Key to authorized_keys"
+    command: "echo 'ssh-rsa AAAAB3NzaC1yc2EAAAA...attacker@198.51.100.10' >> ~/.ssh/authorized_keys"
+    cleanup: "sed -i '/attacker@198.51.100.10/d' ~/.ssh/authorized_keys"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: SSH Authorized Keys Modification
+    logsource:
+      product: linux
+      category: file_change
+    detection:
+      selection:
+        TargetFilename|endswith: 'authorized_keys'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File write to authorized_keys"
+risk_level: "High"

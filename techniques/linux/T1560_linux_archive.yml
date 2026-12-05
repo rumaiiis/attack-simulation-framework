@@ -1,0 +1,42 @@
+id: "T1560.001_linux"
+name: "Linux Archive Collection"
+tactic: "collection"
+platform: "linux"
+description: "Compress collected data into archives for staging before exfiltration"
+mitre_attack:
+  tactic: "Collection"
+  tactic_id: "TA0009"
+  technique: "Archive Collected Data"
+  subtechnique: "Archive via Utility"
+atomic_tests:
+  - name: "Create tar Archive"
+    command: "tar czf /tmp/collected_data.tar.gz /home/ /etc/passwd /etc/shadow 2>/dev/null"
+    cleanup: "rm -f /tmp/collected_data.tar.gz"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Create Encrypted ZIP"
+    command: "zip -r -P infected /tmp/exfil.zip /home/user/Documents/ 2>/dev/null"
+    cleanup: "rm -f /tmp/exfil.zip"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Data Archive for Collection
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection_tar:
+        Image|endswith: '/tar'
+        CommandLine|contains: 'czf'
+      selection_zip:
+        Image|endswith: '/zip'
+        CommandLine|contains: '-P'
+      condition: selection_tar or selection_zip
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Archive creation with sensitive paths"
+risk_level: "Medium"

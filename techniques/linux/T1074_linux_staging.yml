@@ -1,0 +1,40 @@
+id: "T1074.001_linux"
+name: "Linux Data Staging in /tmp"
+tactic: "collection"
+platform: "linux"
+description: "Stage collected data in temporary directories before exfiltration"
+mitre_attack:
+  tactic: "Collection"
+  tactic_id: "TA0009"
+  technique: "Data Staged"
+  subtechnique: "Local Data Staging"
+atomic_tests:
+  - name: "Stage Data in /tmp"
+    command: "mkdir -p /tmp/.staging && cp -r /home/user/Documents/* /tmp/.staging/"
+    cleanup: "rm -rf /tmp/.staging"
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Stage Data in /dev/shm"
+    command: "cp /etc/passwd /etc/shadow /dev/shm/"
+    cleanup: "rm -f /dev/shm/passwd /dev/shm/shadow"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Data Staging in Temp Directories
+    logsource:
+      category: file_change
+      product: linux
+    detection:
+      selection:
+        TargetFilename|startswith:
+          - '/tmp/.'
+          - '/dev/shm/'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File copy operations to staging directories"
+risk_level: "Medium"

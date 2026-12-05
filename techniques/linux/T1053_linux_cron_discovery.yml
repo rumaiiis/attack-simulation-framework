@@ -1,0 +1,45 @@
+id: "T1053.003"
+name: "Linux Cron Job Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Enumerate scheduled cron jobs for persistence discovery"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Scheduled Task/Job"
+  subtechnique: "Cron"
+atomic_tests:
+  - name: "List User Crontab"
+    command: "crontab -l"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "List System Cron"
+    command: "ls -la /etc/cron.d/"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "List Cron Directories"
+    command: "ls -la /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekly/"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Cron Job Enumeration
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/crontab'
+        CommandLine|contains: '-l'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Crontab listing or cron directory enumeration"
+risk_level: "Low"

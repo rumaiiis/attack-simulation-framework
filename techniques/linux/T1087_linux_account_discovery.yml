@@ -1,0 +1,46 @@
+id: "T1087.001"
+name: "Linux Local Account Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Enumerate local user accounts via passwd and group files"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Account Discovery"
+  subtechnique: "Local Account"
+atomic_tests:
+  - name: "List Users from passwd"
+    command: "cat /etc/passwd"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "List Groups"
+    command: "cat /etc/group"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "List Sudo Users"
+    command: "getent group sudo"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Account Discovery via passwd
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        CommandLine|contains:
+          - '/etc/passwd'
+          - '/etc/group'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File access to /etc/passwd or /etc/group"
+risk_level: "Low"

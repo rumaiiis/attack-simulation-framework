@@ -1,0 +1,47 @@
+id: "T1070.002"
+name: "Linux Log Clearing"
+tactic: "defense_evasion"
+platform: "linux"
+description: "Clear or truncate system logs to remove forensic evidence"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "Indicator Removal"
+  subtechnique: "Clear Linux or Mac System Logs"
+atomic_tests:
+  - name: "Truncate Auth Log"
+    command: "truncate -s 0 /var/log/auth.log"
+    cleanup: null
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+  - name: "Clear Syslog"
+    command: "echo '' > /var/log/syslog"
+    cleanup: null
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+  - name: "Remove Bash History"
+    command: "rm -f ~/.bash_history && history -c"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Log Clearing
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        CommandLine|contains:
+          - 'truncate -s 0 /var/log'
+          - '> /var/log/'
+          - 'rm -f ~/.bash_history'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File truncation or deletion of log files"
+risk_level: "High"

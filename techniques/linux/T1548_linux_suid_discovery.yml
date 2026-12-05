@@ -1,0 +1,41 @@
+id: "T1548.001"
+name: "Linux SUID/SGID Binary Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Find SUID/SGID binaries that could be exploited for privilege escalation"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "Abuse Elevation Control Mechanism"
+  subtechnique: "Setuid and Setgid"
+atomic_tests:
+  - name: "Find SUID Binaries"
+    command: "find / -perm -4000 -type f 2>/dev/null"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Find SGID Binaries"
+    command: "find / -perm -2000 -type f 2>/dev/null"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: SUID/SGID Binary Search
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/find'
+        CommandLine|contains:
+          - '-perm -4000'
+          - '-perm -2000'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Find command searching for SUID or SGID files"
+risk_level: "Medium"

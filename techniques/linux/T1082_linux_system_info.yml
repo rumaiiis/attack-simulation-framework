@@ -1,0 +1,46 @@
+id: "T1082"
+name: "Linux System Information Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Collect system information using standard Linux utilities"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "System Information Discovery"
+  subtechnique: null
+atomic_tests:
+  - name: "System Information via uname"
+    command: "uname -a"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "OS Release Information"
+    command: "cat /etc/os-release"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Kernel Version"
+    command: "uname -r"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux System Information Discovery
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith:
+          - '/uname'
+        CommandLine|contains: '-a'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Process execution of uname with -a flag"
+risk_level: "Low"

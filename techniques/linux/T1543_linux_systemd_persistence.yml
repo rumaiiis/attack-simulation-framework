@@ -1,0 +1,44 @@
+id: "T1543.002"
+name: "Linux Systemd Service Persistence"
+tactic: "persistence"
+platform: "linux"
+description: "Create a systemd service unit for persistent execution"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Create or Modify System Process"
+  subtechnique: "Systemd Service"
+atomic_tests:
+  - name: "Create Malicious Systemd Service"
+    command: |
+      cat > /etc/systemd/system/update-helper.service << 'EOF'
+      [Unit]
+      Description=System Update Helper
+      [Service]
+      ExecStart=/tmp/implant.sh
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+      EOF
+      systemctl daemon-reload
+      systemctl enable update-helper.service
+    cleanup: "systemctl disable update-helper.service && rm /etc/systemd/system/update-helper.service && systemctl daemon-reload"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Suspicious Systemd Service Creation
+    logsource:
+      product: linux
+      category: file_change
+    detection:
+      selection:
+        TargetFilename|contains: '/systemd/system/'
+        TargetFilename|endswith: '.service'
+      condition: selection
+  expected_logs:
+    - source: "journald"
+      event_id: null
+      description: "New systemd service unit file creation"
+risk_level: "High"

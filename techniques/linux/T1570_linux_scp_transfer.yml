@@ -1,0 +1,38 @@
+id: "T1570"
+name: "Linux Lateral Tool Transfer via SCP"
+tactic: "lateral_movement"
+platform: "linux"
+description: "Transfer tools and payloads between hosts using SCP"
+mitre_attack:
+  tactic: "Lateral Movement"
+  tactic_id: "TA0008"
+  technique: "Lateral Tool Transfer"
+  subtechnique: null
+atomic_tests:
+  - name: "SCP File Transfer"
+    command: "scp /tmp/payload.sh user@192.0.2.20:/tmp/"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "SCP Recursive Transfer"
+    command: "scp -r /tmp/tools/ user@192.0.2.20:/tmp/"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: SCP Lateral File Transfer
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/scp'
+      condition: selection
+  expected_logs:
+    - source: "auth.log"
+      event_id: null
+      description: "SCP session establishment"
+risk_level: "Medium"

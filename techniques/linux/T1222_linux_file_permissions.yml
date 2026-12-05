@@ -1,0 +1,42 @@
+id: "T1222.002"
+name: "Linux File and Directory Permission Modification"
+tactic: "defense_evasion"
+platform: "linux"
+description: "Modify file permissions or attributes to evade detection"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "File and Directory Permissions Modification"
+  subtechnique: "Linux and Mac File and Directory Permissions Modification"
+atomic_tests:
+  - name: "Make File Immutable"
+    command: "chattr +i /tmp/implant.sh"
+    cleanup: "chattr -i /tmp/implant.sh"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+  - name: "Set SUID on Binary"
+    command: "chmod u+s /tmp/backdoor"
+    cleanup: "chmod u-s /tmp/backdoor"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Suspicious File Permission Modification
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection_chattr:
+        Image|endswith: '/chattr'
+        CommandLine|contains: '+i'
+      selection_chmod:
+        Image|endswith: '/chmod'
+        CommandLine|contains: 'u+s'
+      condition: selection_chattr or selection_chmod
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File attribute or permission change"
+risk_level: "Medium"

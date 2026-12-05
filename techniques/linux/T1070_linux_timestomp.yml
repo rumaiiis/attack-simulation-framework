@@ -1,0 +1,41 @@
+id: "T1070.006"
+name: "Linux Timestomping"
+tactic: "defense_evasion"
+platform: "linux"
+description: "Modify file timestamps to blend in with legitimate files"
+mitre_attack:
+  tactic: "Defense Evasion"
+  tactic_id: "TA0005"
+  technique: "Indicator Removal"
+  subtechnique: "Timestomp"
+atomic_tests:
+  - name: "Modify File Timestamps with touch"
+    command: "touch -t 202301010000 /tmp/implant.sh"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Copy Timestamps from Legitimate File"
+    command: "touch -r /bin/ls /tmp/implant.sh"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Timestomping
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/touch'
+        CommandLine|contains:
+          - '-t '
+          - '-r '
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Touch command with timestamp modification flags"
+risk_level: "Medium"

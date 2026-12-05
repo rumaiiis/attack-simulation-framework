@@ -1,0 +1,41 @@
+id: "T1552.004"
+name: "Linux SSH Private Key Theft"
+tactic: "credential_access"
+platform: "linux"
+description: "Search for and exfiltrate SSH private keys"
+mitre_attack:
+  tactic: "Credential Access"
+  tactic_id: "TA0006"
+  technique: "Unsecured Credentials"
+  subtechnique: "Private Keys"
+atomic_tests:
+  - name: "Find SSH Keys"
+    command: "find / -name 'id_rsa' -o -name 'id_ed25519' -o -name 'id_ecdsa' 2>/dev/null"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Read SSH Private Key"
+    command: "cat ~/.ssh/id_rsa"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: SSH Private Key Access
+    logsource:
+      product: linux
+      category: file_access
+    detection:
+      selection:
+        TargetFilename|endswith:
+          - 'id_rsa'
+          - 'id_ed25519'
+          - 'id_ecdsa'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File read access to SSH private key"
+risk_level: "High"

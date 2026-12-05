@@ -14,7 +14,7 @@ Purple team exercises need a repeatable, structured way to execute ATT&CK techni
 
 ## Key features
 
-- **155 technique definitions** across 13 ATT&CK tactical phases, each with atomic test commands, expected outputs, risk ratings, and mapped Sigma rules
+- **191 technique definitions** across 13 ATT&CK tactical phases (155 Windows + 36 Linux), each with atomic test commands, expected outputs, risk ratings, and mapped Sigma rules
 - **Campaign playbooks** -- ordered multi-phase attack chains with configurable inter-phase delays
 - **Agent/server architecture** -- lightweight Python agents register with a Flask C2 server, pull assigned playbooks, execute techniques, and report results
 - **Dual detection scoring** -- tracks outcomes for both EDR (Blocked / Alerted / Not Detected) and SIEM layers independently
@@ -25,7 +25,9 @@ Purple team exercises need a repeatable, structured way to execute ATT&CK techni
 
 ## Technique coverage
 
-155 test cases across 13 ATT&CK phases covering the full kill chain:
+191 test cases across 13 ATT&CK phases covering the full kill chain:
+
+### Windows (155 techniques)
 
 | Phase | ATT&CK Tactic | Tests | Key Techniques |
 |-------|---------------|-------|----------------|
@@ -43,9 +45,23 @@ Purple team exercises need a repeatable, structured way to execute ATT&CK techni
 | 12 | Impact | 10 | T1486 Data Encryption, T1489 Service Stop, T1490 Inhibit Recovery (bcdedit, vssadmin, wmic, wbadmin) |
 | 13 | Advanced Bypass | 8 | T1574.002 DLL Side-Loading, T1562.001 AMSI Bypass, T1555.004 DPAPI, T1546.003 WMI Persistence, T1134 Token Escalation |
 
+### Linux (36 techniques)
+
+| Category | Tests | Key Techniques |
+|----------|-------|----------------|
+| Discovery | 8 | uname, id, cat /etc/passwd, ip addr, ss/netstat, ps aux, crontab -l, find SUID |
+| Execution | 4 | Bash reverse shell, Python reverse shell, cron execution, at job |
+| Persistence | 5 | .bashrc backdoor, cron persistence, systemd service, SSH authorized_keys, LD_PRELOAD |
+| Privilege Escalation | 4 | SUID exploitation, sudo misconfiguration, kernel exploit recon, capability abuse |
+| Credential Access | 4 | /etc/shadow, SSH key theft, bash history, AWS credentials |
+| Defense Evasion | 4 | Timestomping, log clearing, hidden files, file permission manipulation |
+| Lateral Movement | 2 | SSH pivoting, SCP file transfer |
+| Collection | 2 | tar archive, /tmp staging |
+| Exfiltration | 3 | curl exfil, DNS exfil, netcat transfer |
+
 Each technique definition (YAML) includes:
 - MITRE ATT&CK tactic and technique ID
-- Atomic test command (Windows-focused)
+- Atomic test commands (Windows and Linux)
 - Expected output for demo mode
 - Risk level (High / Medium / Low)
 - Mapped Sigma detection rule
@@ -149,7 +165,7 @@ attack-sim-server demo-report --client "Acme Corp" --date "January 2027" -o acme
 
 ```
 attack-simulation-framework/
-  techniques/                  155 YAML technique definitions by tactic
+  techniques/                  191 YAML technique definitions by tactic and platform
     initial_access/            5 techniques (T1566, T1091, T1204)
     execution/                 16 techniques (T1218, T1047, T1059)
     persistence/               16 techniques (T1547, T1053, T1543, T1136)
@@ -163,6 +179,7 @@ attack-simulation-framework/
     exfiltration/              6 techniques (T1030, T1041, T1048)
     impact/                    10 techniques (T1486, T1489, T1490)
     advanced_bypass/           8 techniques (T1574, T1562, T1134)
+    linux/                     36 techniques (discovery, execution, persistence, privesc, creds, evasion, lateral, collection, exfil)
   playbooks/                   4 attack chain playbook definitions
   src/attack_sim/
     common/
@@ -260,7 +277,7 @@ docker run --rm -v $(pwd)/output:/app/output attack-simulation-framework \
 $ attack-sim-server --demo --port 8443
 
 [*] Attack Simulation Framework v1.0
-[*] Loaded 155 techniques across 13 tactics
+[*] Loaded 191 techniques across 13 tactics (155 Windows + 36 Linux)
 [*] Loaded 4 playbooks
 [*] Demo mode: synthetic agents and execution
 [*] Server listening on https://192.0.2.10:8443

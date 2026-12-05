@@ -1,0 +1,42 @@
+id: "T1548.003"
+name: "Linux Sudo Misconfiguration Exploitation"
+tactic: "privilege_escalation"
+platform: "linux"
+description: "Exploit misconfigured sudoers entries for privilege escalation"
+mitre_attack:
+  tactic: "Privilege Escalation"
+  tactic_id: "TA0004"
+  technique: "Abuse Elevation Control Mechanism"
+  subtechnique: "Sudo and Sudo Caching"
+atomic_tests:
+  - name: "Check Sudo Privileges"
+    command: "sudo -l"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Sudo Shell Escape via vi"
+    command: "sudo vi -c ':!/bin/sh'"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Sudo Misconfiguration Exploitation
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/sudo'
+        CommandLine|contains:
+          - 'vi -c'
+          - 'less'
+          - 'nmap --interactive'
+      condition: selection
+  expected_logs:
+    - source: "auth.log"
+      event_id: null
+      description: "Sudo execution with potential shell escape"
+risk_level: "High"

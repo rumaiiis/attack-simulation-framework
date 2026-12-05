@@ -1,0 +1,38 @@
+id: "T1552.003"
+name: "Linux Bash History Credential Harvesting"
+tactic: "credential_access"
+platform: "linux"
+description: "Search bash history files for credentials passed as command arguments"
+mitre_attack:
+  tactic: "Credential Access"
+  tactic_id: "TA0006"
+  technique: "Unsecured Credentials"
+  subtechnique: "Bash History"
+atomic_tests:
+  - name: "Read Bash History"
+    command: "cat ~/.bash_history"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Search History for Passwords"
+    command: "grep -i 'password\\|passwd\\|pass=' ~/.bash_history"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Bash History Credential Harvesting
+    logsource:
+      product: linux
+      category: file_access
+    detection:
+      selection:
+        TargetFilename|endswith: '.bash_history'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "File read access to .bash_history"
+risk_level: "Medium"

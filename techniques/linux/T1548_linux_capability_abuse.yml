@@ -1,0 +1,39 @@
+id: "T1548.001_cap"
+name: "Linux Capability Abuse"
+tactic: "privilege_escalation"
+platform: "linux"
+description: "Exploit Linux capabilities assigned to binaries for privilege escalation"
+mitre_attack:
+  tactic: "Privilege Escalation"
+  tactic_id: "TA0004"
+  technique: "Abuse Elevation Control Mechanism"
+  subtechnique: "Setuid and Setgid"
+atomic_tests:
+  - name: "Find Binaries with Capabilities"
+    command: "getcap -r / 2>/dev/null"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Python Capability Escalation"
+    command: "/usr/bin/python3 -c 'import os; os.setuid(0); os.system(\"/bin/bash\")'"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Capability Abuse
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/getcap'
+        CommandLine|contains: '-r'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Capability enumeration or setuid call from non-standard binary"
+risk_level: "High"

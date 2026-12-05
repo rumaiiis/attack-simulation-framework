@@ -1,0 +1,40 @@
+id: "T1574.006"
+name: "Linux LD_PRELOAD Hijacking"
+tactic: "persistence"
+platform: "linux"
+description: "Use LD_PRELOAD to inject a shared library into process execution"
+mitre_attack:
+  tactic: "Persistence"
+  tactic_id: "TA0003"
+  technique: "Hijack Execution Flow"
+  subtechnique: "Dynamic Linker Hijacking"
+atomic_tests:
+  - name: "Set LD_PRELOAD in /etc/ld.so.preload"
+    command: "echo '/tmp/evil.so' >> /etc/ld.so.preload"
+    cleanup: "sed -i '/evil.so/d' /etc/ld.so.preload"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+  - name: "Set LD_PRELOAD Environment Variable"
+    command: "echo 'export LD_PRELOAD=/tmp/evil.so' >> /etc/environment"
+    cleanup: "sed -i '/LD_PRELOAD/d' /etc/environment"
+    elevation_required: true
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: LD_PRELOAD Hijacking
+    logsource:
+      product: linux
+      category: file_change
+    detection:
+      selection:
+        TargetFilename|contains:
+          - 'ld.so.preload'
+          - '/etc/environment'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Modification of ld.so.preload or environment files"
+risk_level: "High"

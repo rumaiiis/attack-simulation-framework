@@ -1,0 +1,47 @@
+id: "T1016"
+name: "Linux Network Configuration Discovery"
+tactic: "discovery"
+platform: "linux"
+description: "Enumerate network interfaces, routes, and DNS configuration"
+mitre_attack:
+  tactic: "Discovery"
+  tactic_id: "TA0007"
+  technique: "System Network Configuration Discovery"
+  subtechnique: null
+atomic_tests:
+  - name: "Network Interfaces via ip addr"
+    command: "ip addr show"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "Routing Table"
+    command: "ip route show"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+  - name: "DNS Configuration"
+    command: "cat /etc/resolv.conf"
+    cleanup: null
+    elevation_required: false
+    supported_platforms:
+      - "linux"
+detection:
+  sigma_rule: |
+    title: Linux Network Configuration Discovery
+    logsource:
+      category: process_creation
+      product: linux
+    detection:
+      selection:
+        Image|endswith: '/ip'
+        CommandLine|contains:
+          - 'addr'
+          - 'route'
+      condition: selection
+  expected_logs:
+    - source: "auditd"
+      event_id: null
+      description: "Process execution of ip or ifconfig commands"
+risk_level: "Low"
